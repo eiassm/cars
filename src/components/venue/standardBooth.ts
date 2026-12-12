@@ -1,0 +1,333 @@
+// One standard booth design for every dealer booth in the plan.
+// Width follows the car slots (1 slot = 3 m): 12 m = 4 slots, 9 m = 3 slots. Depth is always 5 m.
+// Slot 1 is reception (totem + counter), the middle slots are car bays, the last slot is the lounge.
+// Kinds differ only by the accent colour from the floor plan: standard lime, 9 × 5 sky blue, premium gold.
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+export type BoothKind = "standard" | "small" | "premium";
+
+export const BOOTH_ACCENT: Record<BoothKind, string> = {
+  standard: "#b6f23a",
+  small: "#7fd6ff",
+  premium: "#ffc21a",
+};
+
+export const BOOTH = {
+  slot: 3,
+  depth: 5,
+  height: 3.5, // top of the fascia
+  floor: 0.12,
+  wall: 3.0, // top of the back wall above the floor
+};
+
+export interface BoothSpec {
+  code: string; // e.g. "P04", "PR02"
+  width: 12 | 9;
+  kind: BoothKind;
+  brand?: { en: string; ar: string }; // exhibitor name once confirmed
+}
+
+const rbox = (w: number, h: number, d: number, r = 0.04) =>
+  new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+
+const std = (color: THREE.ColorRepresentation, o: THREE.MeshStandardMaterialParameters = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o });
+
+function textCanvas(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return { c, g: c.getContext("2d")! };
+}
+
+function fit(g: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, maxW: number) {
+  let s = size;
+  do {
+    g.font = `${weight} ${s}px ${family}`;
+    s -= 2;
+  } while (g.measureText(text).width > maxW && s > 10);
+}
+
+function canvasTex(c: HTMLCanvasElement) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+// next/font renames the families, so read them from the CSS variables set in the layout
+let LAT = "Montserrat, 'Helvetica Neue', Arial, sans-serif";
+let AR = "Cairo, 'Noto Kufi Arabic', Tahoma, sans-serif";
+function resolveFonts() {
+  if (typeof document === "undefined") return;
+  const cs = getComputedStyle(document.body);
+  const lat = cs.getPropertyValue("--font-montserrat").trim();
+  const ar = cs.getPropertyValue("--font-cairo").trim();
+  if (lat) LAT = `${lat}, Arial, sans-serif`;
+  if (ar) AR = `${ar}, Tahoma, sans-serif`;
+}
+
+/** Fascia band: booth code on the left in the accent colour, brand (or the event) in the middle. */
+function fasciaTexture(spec: BoothSpec, accent: string, wpx: number) {
+  const { c, g } = textCanvas(wpx, 128);
+  g.fillStyle = "#0e1114";
+  g.fillRect(0, 0, wpx, 128);
+  g.fillStyle = accent;
+  g.fillRect(0, 118, wpx, 10);
+  // code chip
+  const chipW = 230;
+  g.fillRect(24, 20, chipW, 88);
+  g.fillStyle = "#0e1114";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  fit(g, spec.code, 800, 64, LAT, chipW - 24);
+  g.fillText(spec.code, 24 + chipW / 2, 66);
+  // name
+  g.fillStyle = "#ffffff";
+  const name = spec.brand ? `${spec.brand.en}   ·   ${spec.brand.ar}` : "Palestine Cars Week 2027   ·   أسبوع فلسطين للسيارات";
+  fit(g, name, 700, 54, `${LAT}, ${AR}`, wpx - chipW - 140);
+  g.fillText(name, (chipW + 24 + wpx) / 2, 66);
+  if (spec.kind === "premium") {
+    g.fillStyle = accent;
+    g.font = `800 40px ${LAT}`;
+    g.textAlign = "right";
+    g.fillText("★", wpx - 28, 64);
+  }
+  return canvasTex(c);
+}
+
+/** Back-wall brand panel: placeholder for the dealer's own artwork. */
+function brandPanelTexture(spec: BoothSpec, accent: string, aspect: number) {
+  const W = Math.round(384 * aspect);
+  const { c, g } = textCanvas(W, 384);
+  const grd = g.createLinearGradient(0, 0, W, 384);
+  grd.addColorStop(0, "#161b21");
+  grd.addColorStop(1, "#0b0e11");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, W, 384);
+  g.strokeStyle = accent;
+  g.globalAlpha = 0.35;
+  g.lineWidth = 3;
+  for (let i = -384; i < W; i += 46) {
+    g.beginPath();
+    g.moveTo(i, 384);
+    g.lineTo(i + 384, 0);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = "rgba(11,14,17,.82)";
+  g.fillRect(W / 2 - 362, 96, 724, 192);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#ffffff";
+  const en = spec.brand?.en ?? "YOUR BRAND HERE";
+  const ar = spec.brand?.ar ?? "علامتك التجارية هنا";
+  fit(g, en, 800, 68, LAT, 660);
+  g.fillText(en, W / 2, 158);
+  g.fillStyle = accent;
+  fit(g, ar, 700, 52, AR, 660);
+  g.fillText(ar, W / 2, 232);
+  return canvasTex(c);
+}
+
+/** Totem: code at the top, status below, both languages. */
+function totemTexture(spec: BoothSpec, accent: string) {
+  const { c, g } = textCanvas(256, 1024);
+  g.fillStyle = "#0e1114";
+  g.fillRect(0, 0, 256, 1024);
+  g.fillStyle = accent;
+  g.fillRect(0, 0, 256, 220);
+  g.fillStyle = "#0e1114";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  fit(g, spec.code, 800, 96, LAT, 220);
+  g.fillText(spec.code, 128, 112);
+  if (!spec.brand) {
+    g.fillStyle = accent;
+    g.font = `800 34px ${LAT}`;
+    g.fillText("EXHIBIT HERE", 128, 330);
+    g.font = `700 40px ${AR}`;
+    g.fillText("اعرض هنا", 128, 392);
+  }
+  g.fillStyle = "#ffffff";
+  g.font = `700 30px ${LAT}`;
+  g.fillText(`${spec.width} × 5 m`, 128, 520);
+  g.font = `600 26px ${LAT}`;
+  g.fillStyle = "#9aa4ad";
+  g.fillText(`${spec.width / 3} car slots`, 128, 565);
+  g.fillText("2 chargers", 128, 605);
+  g.fillStyle = accent;
+  g.fillRect(40, 960, 176, 8);
+  return canvasTex(c);
+}
+
+/** Car bay floor marking. */
+function bayTexture(n: number, accent: string) {
+  const { c, g } = textCanvas(480, 900);
+  g.strokeStyle = accent;
+  g.lineWidth = 10;
+  g.setLineDash([34, 22]);
+  g.beginPath();
+  g.roundRect(12, 12, 456, 876, 36);
+  g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = accent;
+  g.globalAlpha = 0.9;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = `800 84px ${LAT}`;
+  g.fillText(`CAR ${n}`, 240, 430);
+  g.font = `700 58px ${AR}`;
+  g.fillText(`سيارة ${n}`, 240, 525);
+  g.beginPath();
+  g.moveTo(240, 850);
+  g.lineTo(190, 780);
+  g.lineTo(290, 780);
+  g.closePath();
+  g.fill();
+  return canvasTex(c);
+}
+
+/** Glow material that can be brightened at night via `userData.night`. */
+function glow(color: string, day: number, night: number) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x0b0d10, emissive: color, emissiveIntensity: day, roughness: 0.4 });
+  m.userData = { day, night };
+  return m;
+}
+
+/**
+ * Build a booth. Origin = booth centre at ground level; the open front faces +z, the back wall is at −z.
+ * Returns a group; every mesh carries `userData.booth = spec.code` for picking.
+ */
+export function buildStandardBooth(spec: BoothSpec): THREE.Group {
+  resolveFonts();
+  const { width: w } = spec;
+  const d = BOOTH.depth;
+  const f = BOOTH.floor;
+  const accent = BOOTH_ACCENT[spec.kind];
+  const prem = spec.kind === "premium";
+  const slots = w / BOOTH.slot;
+  const slotX = (i: number) => -w / 2 + BOOTH.slot * (i + 0.5); // centre of slot i (0-based)
+
+  const root = new THREE.Group();
+  root.name = spec.code;
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, shadow = true) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    mesh.userData.booth = spec.code;
+    root.add(mesh);
+    return mesh;
+  };
+
+  const white = std(0xf4f5f6, { roughness: 0.45 });
+  const graphite = std(0x14181c, { roughness: 0.5 });
+  const metal = std(prem ? 0xe0b04a : 0x2a2f35, { roughness: 0.35, metalness: prem ? 0.55 : 0.6 });
+  const floorMat = std(0xdfe2e5, { roughness: 0.28, metalness: 0.05 });
+  const edge = glow(accent, 0.8, 2.6);
+
+  // 1. raised showroom floor with a glowing edge on the three open sides
+  add(rbox(w, f, d, 0.03), graphite, 0, f / 2, 0);
+  add(new THREE.BoxGeometry(w - 0.08, 0.01, d - 0.08), floorMat, 0, f + 0.005, 0, false);
+  add(new THREE.BoxGeometry(w, 0.04, 0.04), edge, 0, f - 0.03, d / 2 + 0.01, false);
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.04, d), edge, s * (w / 2 + 0.01), f - 0.03, 0, false);
+
+  // 2. back wall, side return on the left (one divider between neighbours), fascia band
+  const wallT = 0.2;
+  add(rbox(w, BOOTH.wall, wallT, 0.03), white, 0, f + BOOTH.wall / 2, -d / 2 + wallT / 2);
+  add(rbox(0.12, BOOTH.wall, 1.6, 0.03), white, -w / 2 + 0.06, f + BOOTH.wall / 2, -d / 2 + 0.8);
+  const fasciaH = BOOTH.height - f - BOOTH.wall + 0.02;
+  const fasciaY = f + BOOTH.wall + fasciaH / 2 - 0.02;
+  add(rbox(w, fasciaH, 0.3, 0.03), graphite, 0, fasciaY, -d / 2 + 0.15);
+  const fTex = fasciaTexture(spec, accent, Math.round((w / fasciaH) * 128));
+  const fMat = new THREE.MeshStandardMaterial({ map: fTex, emissive: 0xffffff, emissiveMap: fTex, emissiveIntensity: 0.35, roughness: 0.5 });
+  fMat.userData = { day: 0.35, night: 1 };
+  add(new THREE.PlaneGeometry(w - 0.04, fasciaH - 0.04), fMat, 0, fasciaY, -d / 2 + 0.305, false);
+  // the fascia reads from behind too (perimeter booths face the wall, islands are back-to-back)
+  const back = add(new THREE.PlaneGeometry(w - 0.04, fasciaH - 0.04), fMat, 0, fasciaY, -d / 2 - 0.005, false);
+  back.rotation.y = Math.PI;
+  if (prem) add(new THREE.BoxGeometry(w + 0.04, 0.05, 0.34), metal, 0, BOOTH.height + 0.01, -d / 2 + 0.15, false);
+
+  // 3. brand panel behind the car bays, lit by three spots on arms from the fascia
+  const carSlots = Array.from({ length: slots - 2 }, (_, i) => i + 1);
+  const panelW = carSlots.length * BOOTH.slot - 0.6;
+  const panelX = (slotX(carSlots[0]) + slotX(carSlots[carSlots.length - 1])) / 2;
+  const panelH = 1.45;
+  const pTex = brandPanelTexture(spec, accent, panelW / panelH);
+  const pMat = new THREE.MeshStandardMaterial({ map: pTex, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.25, roughness: 0.35 });
+  pMat.userData = { day: 0.25, night: 0.9 };
+  add(new THREE.PlaneGeometry(panelW, panelH), pMat, panelX, f + 2.2, -d / 2 + wallT + 0.005, false);
+  // three spots hang from the top of the wall, below the fascia, aimed at the cars
+  const spotY = f + BOOTH.wall - 0.12;
+  for (const sx of [-0.33, 0, 0.33]) {
+    const x = panelX + sx * panelW;
+    add(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 8), metal, x, spotY, -d / 2 + wallT + 0.3, false).rotation.x = Math.PI / 2;
+    const head = add(new THREE.CylinderGeometry(0.07, 0.1, 0.22, 16), graphite, x, spotY - 0.05, -d / 2 + wallT + 0.62, false);
+    head.rotation.x = -0.7;
+  }
+
+  // 4. reception slot: totem at the front corner and a counter
+  const tx = -w / 2 + 0.45;
+  add(rbox(0.5, 2.8, 0.5, 0.04), graphite, tx, f + 1.4, d / 2 - 0.45);
+  const tTex = totemTexture(spec, accent);
+  const tMat = new THREE.MeshStandardMaterial({ map: tTex, emissive: 0xffffff, emissiveMap: tTex, emissiveIntensity: 0.4, roughness: 0.5 });
+  tMat.userData = { day: 0.4, night: 1.1 };
+  for (const [rx, ox, oz] of [
+    [0, 0, 0.255],
+    [Math.PI / 2, 0.255, 0],
+  ] as const) {
+    const p = add(new THREE.PlaneGeometry(0.46, 2.6), tMat, tx + ox, f + 1.45, d / 2 - 0.45 + oz, false);
+    p.rotation.y = rx;
+  }
+  const cx = slotX(0) + 0.35;
+  add(rbox(1.5, 1.05, 0.55, 0.05), white, cx, f + 0.525, d / 2 - 1.3);
+  add(new THREE.BoxGeometry(1.52, 0.05, 0.57), prem ? metal : graphite, cx, f + 1.075, d / 2 - 1.3);
+  add(new THREE.BoxGeometry(1.5, 0.04, 0.02), edge, cx, f + 0.75, d / 2 - 1.3 + 0.28, false);
+  const stool = std(0x2b3036, { roughness: 0.8 });
+  add(new THREE.CylinderGeometry(0.2, 0.17, 0.72, 16), stool, cx, f + 0.36, d / 2 - 2.0);
+  // brochure stand
+  add(rbox(0.4, 1.3, 0.3, 0.03), white, slotX(0) - 0.2, f + 0.65, -d / 2 + 0.6);
+
+  // 5. car bays with a wall charger behind each car
+  const chargerBody = std(0xf3f5f6, { roughness: 0.3 });
+  const chargerGlow = glow(accent, 1.2, 3);
+  const charger = (x: number) => {
+    const z = -d / 2 + wallT + 0.11;
+    add(rbox(0.45, 0.6, 0.2, 0.05), chargerBody, x, f + 0.85, z);
+    add(new THREE.BoxGeometry(0.3, 0.04, 0.02), chargerGlow, x, f + 1.0, z + 0.105, false);
+    const coil = add(new THREE.TorusGeometry(0.14, 0.025, 8, 24), graphite, x, f + 0.42, z + 0.05);
+    coil.rotation.x = Math.PI / 2;
+  };
+  carSlots.forEach((s, k) => {
+    const bay = add(new THREE.PlaneGeometry(2.4, 4.5), new THREE.MeshBasicMaterial({ map: bayTexture(k + 1, accent), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.85 }), slotX(s), f + 0.012, 0.18, false);
+    bay.rotation.x = -Math.PI / 2;
+    bay.receiveShadow = false;
+    charger(slotX(s) - 1.2);
+  });
+  if (carSlots.length < 2) charger(slotX(slots - 1) + 0.6); // 9 m booth: second charger in the lounge slot
+
+  // 6. lounge slot: two armchairs, a low table, a plant
+  const lx = slotX(slots - 1);
+  const fabric = std(prem ? 0x3a3326 : 0x2f343a, { roughness: 0.95 });
+  for (const s of [-1, 1]) {
+    add(rbox(0.8, 0.42, 0.8, 0.08), fabric, lx + s * 0.6, f + 0.21, -0.2);
+    add(rbox(0.8, 0.45, 0.16, 0.06), fabric, lx + s * 0.6, f + 0.6, -0.55);
+  }
+  add(new THREE.CylinderGeometry(0.38, 0.38, 0.38, 28), prem ? metal : white, lx, f + 0.19, 0.55);
+  const pot = std(0xe9e6df, { roughness: 0.8 });
+  const leaf = std(0x4f7d3a, { roughness: 0.9 });
+  add(new THREE.CylinderGeometry(0.22, 0.17, 0.5, 16), pot, w / 2 - 0.35, f + 0.25, -d / 2 + 0.55);
+  add(new THREE.IcosahedronGeometry(0.5, 1), leaf, w / 2 - 0.35, f + 1.0, -d / 2 + 0.55).scale.set(0.9, 1.3, 0.9);
+
+  return root;
+}
+
+/** Switch every glowing booth material between day and night levels. */
+export function setBoothNight(group: THREE.Object3D, night: boolean) {
+  group.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (m && m.userData && typeof m.userData.day === "number") m.emissiveIntensity = night ? m.userData.night : m.userData.day;
+  });
+}
