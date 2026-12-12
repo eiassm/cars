@@ -181,11 +181,41 @@ export function buildSpotlight(fonts: { latin: string; arabic: string }) {
   add(G, new THREE.CylinderGeometry(T.r, T.r, 0.04, 96), mat(0x0d1a20, { roughness: 0.15, metalness: 0.4 }), T.x, S.h + 0.02, T.z);
   const ring = add(G, new THREE.TorusGeometry(T.r, 0.025, 8, 128), teal, T.x, S.h + 0.04, T.z, false);
   ring.rotation.x = Math.PI / 2;
-  // the car, three-quarter to the audience
-  const car = buildConceptEV(glows);
-  car.position.set(T.x, S.h + 0.04, T.z);
-  car.rotation.y = Math.PI / 2 + 0.55; // nose towards the audience, turned to show its side
-  G.add(car);
+  // the car's place: a dashed footprint on the turntable (the dealer's own car parks here)
+  const carYaw = Math.PI / 2 + 0.55;
+  const fp = document.createElement("canvas");
+  fp.width = 1000;
+  fp.height = 440;
+  const fg = fp.getContext("2d")!;
+  fg.strokeStyle = BRAND.lime;
+  fg.lineWidth = 14;
+  fg.setLineDash([46, 28]);
+  fg.beginPath();
+  fg.roundRect(14, 14, 972, 412, 90);
+  fg.stroke();
+  fg.setLineDash([]);
+  fg.fillStyle = BRAND.lime;
+  fg.textAlign = "center";
+  fg.textBaseline = "middle";
+  fg.font = `800 110px ${fonts.latin}, sans-serif`;
+  fg.fillText("CAR", 500, 170);
+  fg.font = `700 84px ${fonts.arabic}, sans-serif`;
+  fg.fillText("\u0633\u064a\u0627\u0631\u0629", 500, 300);
+  fg.beginPath();
+  fg.moveTo(960, 220);
+  fg.lineTo(890, 170);
+  fg.lineTo(890, 270);
+  fg.closePath();
+  fg.fill();
+  const fpTex = new THREE.CanvasTexture(fp);
+  fpTex.colorSpace = THREE.SRGBColorSpace;
+  fpTex.anisotropy = 8;
+  const fpMat = new THREE.MeshStandardMaterial({ map: fpTex, emissive: 0xffffff, emissiveMap: fpTex, emissiveIntensity: 0.5, transparent: true, depthWrite: false });
+  glows.push({ m: fpMat, day: 0.5, night: 0.55 });
+  const foot = add(G, new THREE.PlaneGeometry(4.9, 2.15), fpMat, T.x, S.h + 0.05, T.z, false);
+  foot.rotation.set(-Math.PI / 2, 0, carYaw);
+  const car = { rotation: { y: carYaw }, position: new THREE.Vector3(T.x, S.h + 0.04, T.z) };
+
   // LED wall at the back, raised
   const ledTex = ledCanvas(fonts);
   const led = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: ledTex, emissiveIntensity: 0.95, roughness: 0.3 });
@@ -231,8 +261,9 @@ export function buildSpotlight(fonts: { latin: string; arabic: string }) {
   const hub = { x: S.x + 4.6, z: front + 1.4 };
   add(G, rbox(0.7, 0.6, 0.5, 0.06), deck, hub.x, S.h + 0.3, hub.z);
   add(G, new THREE.BoxGeometry(0.5, 0.06, 0.02), lime, hub.x, S.h + 0.45, hub.z - 0.26, false);
-  const portWorld = new THREE.Vector3(-1.7, 0.9, 0.96).applyAxisAngle(new THREE.Vector3(0, 1, 0), car.rotation.y).add(car.position);
-  const cable = new THREE.CatmullRomCurve3([portWorld, new THREE.Vector3(portWorld.x, S.h + 0.03, portWorld.z), new THREE.Vector3((portWorld.x + hub.x) / 2, S.h + 0.03, (portWorld.z + hub.z) / 2 + 0.4), new THREE.Vector3(hub.x, S.h + 0.03, hub.z), new THREE.Vector3(hub.x, S.h + 0.3, hub.z)]);
+  const portWorld = new THREE.Vector3(-1.7, 0.06, 1.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), car.rotation.y).add(car.position);
+  add(G, rbox(0.22, 0.1, 0.12, 0.03), deck, portWorld.x, S.h + 0.06, portWorld.z);
+  const cable = new THREE.CatmullRomCurve3([new THREE.Vector3(portWorld.x, S.h + 0.03, portWorld.z), new THREE.Vector3((portWorld.x + hub.x) / 2, S.h + 0.03, (portWorld.z + hub.z) / 2 + 0.4), new THREE.Vector3(hub.x, S.h + 0.03, hub.z), new THREE.Vector3(hub.x, S.h + 0.3, hub.z)]);
   add(G, new THREE.TubeGeometry(cable, 64, 0.03, 8), lime, 0, 0, 0, false);
   // a camera on a tripod at the front corner for close-ups on the LED wall
   const cam = new THREE.Group();
