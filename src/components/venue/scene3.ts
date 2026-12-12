@@ -12,9 +12,10 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import type { Locale } from "@/lib/i18n";
 import {
-  BANK_COLOR, BOOTHS, CYPRESS, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
+  BANK_COLOR, BOOTHS, CYPRESS, SEATS_SPOT, SPOT, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
 } from "@/lib/yard";
 import { buildStandardBooth, setBoothNight } from "./standardBooth";
+import { buildSpotlight } from "./spotlightStage";
 
 export type ViewKey = "perspective" | "top" | "gate" | "seats";
 export type LayerKey = "labels" | "lines" | "surroundings";
@@ -178,8 +179,11 @@ export class VenueScene3 {
     this.buildSurroundings();
     this.buildBooths();
     this.buildKiosks();
-    this.buildStage();
-    this.buildSeats();
+    // ?stage=spotlight: the car-on-stage proposal (built once fonts are ready, for its LED content)
+    this.spot = new URLSearchParams(window.location.search).get("stage") === "spotlight";
+    if (this.spot) this.places.set("stage", { x: SPOT.stage.x, z: SPOT.stage.z, w: SPOT.stage.w, d: SPOT.stage.d, rot: 180, h: 9.2, kind: "stage" });
+    else this.buildStage();
+    this.buildSeats(this.spot ? SEATS_SPOT : SEATS);
     this.buildGate();
     this.buildRoute();
     this.buildYardLights();
@@ -222,6 +226,13 @@ export class VenueScene3 {
       : Promise.resolve();
     fontsReady.then(() => {
       if (!this.alive) return;
+      if (this.spot) {
+        const sp = buildSpotlight(this.opts.fonts);
+        this.world.add(sp.group);
+        sp.group.traverse((o) => (o as THREE.Mesh).isMesh && this.pick.push(o));
+        this.glowMats.push(...sp.glows);
+        this.nightOnly.push(...sp.night);
+      }
       this.buildSigns();
       this.buildPins();
       this.applyTime();
@@ -779,7 +790,9 @@ export class VenueScene3 {
   private ledCanvas: { c: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
   private ledTex: THREE.CanvasTexture | null = null;
 
-  private buildSeats() {
+  private spot = false;
+
+  private buildSeats(SEATS: [number, number, number][]) {
     const seatGeo = rbox(0.46, 0.08, 0.44, 0.03);
     const backGeo = rbox(0.46, 0.42, 0.06, 0.03);
     const legGeo = new THREE.BoxGeometry(0.04, 0.44, 0.4);
