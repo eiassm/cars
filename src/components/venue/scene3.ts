@@ -26,6 +26,8 @@ export type Venue3Options = {
   onReady: () => void;
   /** Skip the opening fly-in (deep links, screenshots). */
   noIntro?: boolean;
+  /** The visitor grabbed the camera (drag, pinch, wheel). */
+  onInteract?: () => void;
 };
 
 const DEG = Math.PI / 180;
@@ -192,7 +194,10 @@ export class VenueScene3 {
     this.controls.maxDistance = 220;
     this.controls.maxPolarAngle = 1.45;
     this.controls.screenSpacePanning = false;
-    this.controls.addEventListener("start", () => (this.tween = null));
+    this.controls.addEventListener("start", () => {
+      this.tween = null;
+      this.opts.onInteract?.();
+    });
 
     const end = this.viewPose("perspective");
     if (opts.noIntro) {
@@ -249,6 +254,22 @@ export class VenueScene3 {
     if (key === "lines") this.routeGroup.visible = on;
   }
 
+  /** Turn the camera around its target: azimuth (left/right) and tilt (up/down), in degrees. */
+  orbit(dAz: number, dTilt = 0) {
+    const t = this.controls.target, p = this.camera.position.clone().sub(t);
+    const sph = new THREE.Spherical().setFromVector3(p);
+    sph.theta += dAz * DEG;
+    sph.phi = Math.min(this.controls.maxPolarAngle, Math.max(0.15, sph.phi + dTilt * DEG));
+    this.flyTo(new THREE.Vector3().setFromSpherical(sph).add(t), t.clone(), 0.45);
+  }
+
+  /** Move the camera towards (f < 1) or away from (f > 1) its target. */
+  zoomBy(f: number) {
+    const t = this.controls.target, p = this.camera.position.clone().sub(t);
+    const d = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, p.length() * f));
+    this.flyTo(p.setLength(d).add(t), t.clone(), 0.35);
+  }
+
   setView(key: ViewKey) {
     const v = this.viewPose(key);
     this.flyTo(v.pos, v.target, 1.4);
@@ -269,7 +290,7 @@ export class VenueScene3 {
     const turn = 0.5;
     const fx = front[0] * Math.cos(turn) - front[1] * Math.sin(turn);
     const fz = front[0] * Math.sin(turn) + front[1] * Math.cos(turn);
-    let dist = p.kind === "bank" ? 13 : p.kind === "stage" ? 24 : Math.max(14, p.w * 1.55);
+    let dist = p.kind === "bank" ? 13 : p.kind === "stage" ? 24 : p.kind === "gate" ? 26 : Math.max(14, p.w * 1.55);
     const host = this.cv.parentElement as HTMLElement;
     if (host.clientWidth < host.clientHeight) dist *= 1.45;
     const ty = p.kind === "stage" ? 2.5 : 1.2;

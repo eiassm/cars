@@ -210,3 +210,20 @@ html[lang="en"] .ev-stat__value { justify-content: flex-start; }
   .venue-pin { height: 22px; padding: 0 6px; font-size: 10px; gap: 4px; }
   .ev-mini ~ .ev__layers, .ev:has(.ev-mini) .ev__layers { display: none; }
 }
+
+/* auto tour: progress bar, pause/play, skip */
+.ev-tour__bar { height: 3px; margin-top: 10px; border-radius: 3px; background: var(--ev-lime); transform-origin: left center; animation: ev-tour-bar linear forwards; }
+[dir="rtl"] .ev-tour__bar { transform-origin: right center; }
+@keyframes ev-tour-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ev-tour__pp { width: 40px; padding: 0 !important; justify-content: center; background: transparent; color: #fff; border: 1px solid var(--ev-line-2); }
+.ev-tour__skip { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--ev-muted); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* camera buttons: zoom and turn, for touch screens and anyone without a mouse */
+.ev-cam { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); inset-inline-end: 14px; display: flex; flex-direction: column; gap: 6px; }
+.ev--menu .ev-cam { inset-inline-end: 408px; }
+.ev-cam button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--ev-line); background: var(--ev-glass); color: #fff; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ev-cam button:hover { border-color: rgba(var(--ev-teal-rgb), 0.6); }
+@media (max-width: 760px) {
+  .ev-cam, .ev--menu .ev-cam { inset-inline-end: 10px; top: 34%; }
+  .ev--menu .ev-cam { display: none; }
+}
