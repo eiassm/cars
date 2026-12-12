@@ -189,3 +189,24 @@ html[lang="en"] .ev-stat__value { justify-content: flex-start; }
   .ev-tour { bottom: 120px; }
 }
 .ev-list__head { display: block; margin: 12px 4px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-faint); }
+
+/* selected zone: fly-to + contact */
+.ev-sel__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ev-sel__actions .ev-fly { margin-top: 0; }
+.ev-contact { height: 40px; padding: 0 16px; border-radius: 999px; background: #B6F23A; color: #10180a !important; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.ev-contact:hover { filter: brightness(1.06); }
+.venue-pin { --pin: #B6F23A; }
+.venue-pin--premium .venue-pin__tag::before { content: "★ "; }
+.venue-pin--booth .venue-pin__tag, .venue-pin--bank .venue-pin__tag, .venue-pin--svc .venue-pin__tag { color: var(--pin); }
+
+/* phones: compact card for the selected zone, with the contact button */
+.ev-mini { position: absolute; z-index: 4; inset-inline: 12px; bottom: 76px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 10px; padding: 12px; border-radius: 18px; background: var(--ev-glass); border: 1px solid rgba(var(--ev-teal-rgb), 0.35); color: #fff; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.ev-mini__text { display: grid; gap: 2px; min-width: 0; }
+.ev-mini__text strong { font-size: 15px; }
+.ev-mini__text small { font-size: 12px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-mini__cta { grid-column: 1 / -1; justify-content: center; }
+@media (min-width: 701px) { .ev-mini { inset-inline: auto 24px; width: 360px; bottom: 24px; } }
+@media (max-width: 700px) {
+  .venue-pin { height: 22px; padding: 0 6px; font-size: 10px; gap: 4px; }
+  .ev-mini ~ .ev__layers, .ev:has(.ev-mini) .ev__layers { display: none; }
+}

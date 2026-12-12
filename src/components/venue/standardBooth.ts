@@ -5,12 +5,14 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export type BoothKind = "standard" | "small" | "premium";
+export type BoothKind = "standard" | "small" | "premium" | "media" | "sponsor";
 
 export const BOOTH_ACCENT: Record<BoothKind, string> = {
   standard: "#b6f23a",
   small: "#7fd6ff",
   premium: "#ffc21a",
+  media: "#b9a8ff",
+  sponsor: "#ff6f61",
 };
 
 export const BOOTH = {
@@ -85,7 +87,7 @@ function fasciaTexture(spec: BoothSpec, accent: string, wpx: number) {
   g.fillText(spec.code, 24 + chipW / 2, 66);
   // name
   g.fillStyle = "#ffffff";
-  const name = spec.brand ? `${spec.brand.en}   ·   ${spec.brand.ar}` : "Palestine Cars Week 2027   ·   أسبوع فلسطين للسيارات";
+  const name = spec.brand ? `${spec.brand.en}   ·   ${spec.brand.ar}` : spec.kind === "media" ? "Media Centre   ·   المركز الإعلامي" : spec.kind === "sponsor" ? "Main Sponsor   ·   الراعي الرئيسي" : "Palestine Cars Week 2027   ·   أسبوع فلسطين للسيارات";
   fit(g, name, 700, 54, `${LAT}, ${AR}`, wpx - chipW - 140);
   g.fillText(name, (chipW + 24 + wpx) / 2, 66);
   if (spec.kind === "premium") {
@@ -121,8 +123,8 @@ function brandPanelTexture(spec: BoothSpec, accent: string, aspect: number) {
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.fillStyle = "#ffffff";
-  const en = spec.brand?.en ?? "YOUR BRAND HERE";
-  const ar = spec.brand?.ar ?? "علامتك التجارية هنا";
+  const en = spec.brand?.en ?? (spec.kind === "media" ? "LIVE FROM THE EXPO" : spec.kind === "sponsor" ? "MAIN SPONSOR" : "YOUR BRAND HERE");
+  const ar = spec.brand?.ar ?? (spec.kind === "media" ? "بث مباشر من المعرض" : spec.kind === "sponsor" ? "الراعي الرئيسي" : "علامتك التجارية هنا");
   fit(g, en, 800, 68, LAT, 660);
   g.fillText(en, W / 2, 158);
   g.fillStyle = accent;
@@ -143,7 +145,7 @@ function totemTexture(spec: BoothSpec, accent: string) {
   g.textBaseline = "middle";
   fit(g, spec.code, 800, 96, LAT, 220);
   g.fillText(spec.code, 128, 112);
-  if (!spec.brand) {
+  if (!spec.brand && (spec.kind === "standard" || spec.kind === "small" || spec.kind === "premium")) {
     g.fillStyle = accent;
     g.font = `800 34px ${LAT}`;
     g.fillText("EXHIBIT HERE", 128, 330);
@@ -155,8 +157,10 @@ function totemTexture(spec: BoothSpec, accent: string) {
   g.fillText(`${spec.width} × 5 m`, 128, 520);
   g.font = `600 26px ${LAT}`;
   g.fillStyle = "#9aa4ad";
-  g.fillText(`${spec.width / 3} car slots`, 128, 565);
-  g.fillText("2 chargers", 128, 605);
+  if (spec.kind !== "media") {
+    g.fillText(`${spec.width / 3} car slots`, 128, 565);
+    g.fillText("2 chargers", 128, 605);
+  }
   g.fillStyle = accent;
   g.fillRect(40, 960, 176, 8);
   return canvasTex(c);
@@ -225,7 +229,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const white = std(0xf4f5f6, { roughness: 0.45 });
   const graphite = std(0x14181c, { roughness: 0.5 });
   const metal = std(prem ? 0xe0b04a : 0x2a2f35, { roughness: 0.35, metalness: prem ? 0.55 : 0.6 });
-  const floorMat = std(0xdfe2e5, { roughness: 0.28, metalness: 0.05 });
+  const floorMat = std(0xc4c9ce, { roughness: 0.3, metalness: 0.05 });
   const edge = glow(accent, 0.8, 2.6);
 
   // 1. raised showroom floor with a glowing edge on the three open sides
@@ -300,13 +304,27 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
     const coil = add(new THREE.TorusGeometry(0.14, 0.025, 8, 24), graphite, x, f + 0.42, z + 0.05);
     coil.rotation.x = Math.PI / 2;
   };
-  carSlots.forEach((s, k) => {
+  if (spec.kind === "media") {
+    // studio: interview desk, three chairs, a camera on a tripod
+    const mx = panelX;
+    add(rbox(3.2, 0.95, 0.8, 0.05), white, mx, f + 0.475, -0.6);
+    add(new THREE.BoxGeometry(3.22, 0.04, 0.82), edge, mx, f + 0.2, -0.6, false);
+    for (const sx of [-1, 0, 1]) add(rbox(0.55, 0.9, 0.55, 0.06), stool, mx + sx * 1.05, f + 0.45, -1.45);
+    const tripod = graphite;
+    for (const a of [0, 2.1, 4.2]) {
+      const leg = add(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), tripod, mx + Math.sin(a) * 0.25, f + 0.7, 1.4 + Math.cos(a) * 0.25, false);
+      leg.rotation.set(Math.cos(a) * 0.2, 0, -Math.sin(a) * 0.2);
+    }
+    add(rbox(0.3, 0.3, 0.55, 0.04), tripod, mx, f + 1.55, 1.35);
+    charger(slotX(0) + 1.2);
+    charger(slotX(slots - 1) + 0.6);
+  } else carSlots.forEach((s, k) => {
     const bay = add(new THREE.PlaneGeometry(2.4, 4.5), new THREE.MeshBasicMaterial({ map: bayTexture(k + 1, accent), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.85 }), slotX(s), f + 0.012, 0.18, false);
     bay.rotation.x = -Math.PI / 2;
     bay.receiveShadow = false;
     charger(slotX(s) - 1.2);
   });
-  if (carSlots.length < 2) charger(slotX(slots - 1) + 0.6); // 9 m booth: second charger in the lounge slot
+  if (carSlots.length < 2 && spec.kind !== "media") charger(slotX(slots - 1) + 0.6); // 9 m booth: second charger in the lounge slot
 
   // 6. lounge slot: two armchairs, a low table, a plant
   const lx = slotX(slots - 1);

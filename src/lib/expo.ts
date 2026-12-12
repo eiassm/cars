@@ -103,6 +103,8 @@ export type Zone = {
   facing?: Facing;
   exhibitor?: Exhibitor;
   tier?: Tier;
+  /** Booth kind on the real yard (plan v17). */
+  kind?: "premium" | "standard" | "small";
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
