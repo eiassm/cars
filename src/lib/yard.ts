@@ -66,7 +66,7 @@ export const BOOTHS: BoothDef[] = [
   b("p10", "standard", 25.5, 35.7, 12, S, ["الجزيرة السفلى، الواجهة الجنوبية", "Lower island, south side"], ["يواجه الممر الجنوبي العريض أمام جمهور المسرح.", "Faces the wide south aisle in front of the stage audience."]),
   b("pr05", "premium", 37.5, 35.7, 12, S, ["الجزيرة السفلى، الطرف الشرقي", "Lower island, east end"], ["أول جناح يراه الزائر عند الدخول، على الممر الجنوبي المؤدي إلى المسرح.", "The first booth visitors see as they come in, on the south aisle to the stage."]),
   // south bays beside the stage
-  b("p12", "small", 13.7, 53.9, 9, N, ["الخليج الجنوبي الغربي", "South-west bay"], ["بجانب جمهور المسرح، على مسار الزائر نحو أكشاك البنوك.", "Beside the stage audience, on the visitor route towards the bank kiosks."]),
+  b("p12", "small", 13.7, 53.65, 9, N, ["الخليج الجنوبي الغربي", "South-west bay"], ["بجانب جمهور المسرح، على مسار الزائر نحو أكشاك البنوك.", "Beside the stage audience, on the visitor route towards the bank kiosks."]),
   b("pr06", "premium", 39.5, 54.0, 12, N, ["الخليج الجنوبي الشرقي", "South-east bay"], ["بجانب المسرح ومقابل المدخل: يمر به كل زائر ويظهر في كل عرض.", "Beside the stage and across from the entrance: every visitor passes it, and it shows in every stage event."]),
 ];
 
@@ -87,14 +87,14 @@ export const KIOSKS = Array.from({ length: 9 }, (_, i) => {
 });
 
 /** Media booth (12 × 5) on the east wall, facing west; joined at the corner to the sponsor booth. */
-export const MEDIA = { id: "media", x: 55.7, z: 10.5, w: 12, d: 5, rot: -90 };
+export const MEDIA = { id: "media", x: 55.45, z: 10.5, w: 12, d: 5, rot: -90 }; // 0.25 m clear of the yard wall
 /** Sponsor booth (12 × 5) on the sloped east wall, facing into the yard. */
 export const SPONSOR = (() => {
   const L = Math.hypot(6.5, 16);
   const u = [-6.5 / L, 16 / L];
   const n = [-0.926, -0.376];
-  const x = 58.2 + u[0] * 8.03 + n[0] * 2.5;
-  const z = 16.5 + u[1] * 8.03 + n[1] * 2.5;
+  const x = 58.2 + u[0] * 8.03 + n[0] * 2.75; // 0.25 m clear of the yard wall
+  const z = 16.5 + u[1] * 8.03 + n[1] * 2.75;
   return { id: "sponsor", x, z, w: 12, d: 5, rot: (Math.atan2(n[0], n[1]) * 180) / Math.PI };
 })();
 
@@ -121,9 +121,10 @@ export const SPURS: [number, number][][] = [
   [[25.8, 44.2], [25.8, 50.4]],
 ];
 
-export const KIND_COLOR: Record<BoothKind, string> = { premium: "#FFC21A", standard: "#B6F23A", small: "#7FD6FF" };
+// Brand: Lime marks premium, Teal every other dealer booth.
+export const KIND_COLOR: Record<BoothKind, string> = { premium: "#B6F23A", standard: "#22E0C8", small: "#22E0C8" };
 export const BANK_COLOR = "#5AA8FF";
-export const MEDIA_COLOR = "#B9A8FF";
+export const MEDIA_COLOR = "#22E0C8";
 export const SPONSOR_COLOR = "#FF6F61";
 
 export const KIND_LABEL: Record<BoothKind, Bilingual> = {

@@ -27,7 +27,7 @@ export function useVenueScene3(canvasRef: RefObject<HTMLCanvasElement | null>, l
           fonts: { arabic: cssFont("--font-cairo", "Cairo"), latin: cssFont("--font-montserrat", "Montserrat") },
           onSelect: (id) => setSel(id),
           onReady: () => setStatus("ready"),
-          noIntro: new URLSearchParams(window.location.search).has("zone") || new URLSearchParams(window.location.search).has("still"),
+          noIntro: new URLSearchParams(window.location.search).has("zone") || new URLSearchParams(window.location.search).has("still") || new URLSearchParams(window.location.search).has("render"),
         });
       })
       .catch((e) => {

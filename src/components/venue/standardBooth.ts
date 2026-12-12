@@ -7,12 +7,16 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 export type BoothKind = "standard" | "small" | "premium" | "media" | "sponsor";
 
+// Brand palette (Palestine Cars Week identity): Night #03121A, Ocean #062A33, Forest #0B3B2A, Teal #22E0C8, Lime #B6F23A.
+export const BRAND = { night: "#03121A", ocean: "#062A33", forest: "#0B3B2A", teal: "#22E0C8", lime: "#B6F23A" };
+
+/** Accent per kind: Lime marks premium (the brand's hero colour), Teal every other dealer booth. */
 export const BOOTH_ACCENT: Record<BoothKind, string> = {
-  standard: "#b6f23a",
-  small: "#7fd6ff",
-  premium: "#ffc21a",
-  media: "#b9a8ff",
-  sponsor: "#ff6f61",
+  standard: BRAND.teal,
+  small: BRAND.teal,
+  premium: BRAND.lime,
+  media: BRAND.teal,
+  sponsor: "#ff6f61", // placeholder until the sponsor's own colours arrive
 };
 
 export const BOOTH = {
@@ -73,14 +77,14 @@ function resolveFonts() {
 /** Fascia band: booth code on the left in the accent colour, brand (or the event) in the middle. */
 function fasciaTexture(spec: BoothSpec, accent: string, wpx: number) {
   const { c, g } = textCanvas(wpx, 128);
-  g.fillStyle = "#0e1114";
+  g.fillStyle = BRAND.night;
   g.fillRect(0, 0, wpx, 128);
   g.fillStyle = accent;
   g.fillRect(0, 118, wpx, 10);
   // code chip
   const chipW = 230;
   g.fillRect(24, 20, chipW, 88);
-  g.fillStyle = "#0e1114";
+  g.fillStyle = BRAND.night;
   g.textAlign = "center";
   g.textBaseline = "middle";
   fit(g, spec.code, 800, 64, LAT, chipW - 24);
@@ -104,8 +108,8 @@ function brandPanelTexture(spec: BoothSpec, accent: string, aspect: number) {
   const W = Math.round(384 * aspect);
   const { c, g } = textCanvas(W, 384);
   const grd = g.createLinearGradient(0, 0, W, 384);
-  grd.addColorStop(0, "#161b21");
-  grd.addColorStop(1, "#0b0e11");
+  grd.addColorStop(0, BRAND.ocean);
+  grd.addColorStop(1, BRAND.night);
   g.fillStyle = grd;
   g.fillRect(0, 0, W, 384);
   g.strokeStyle = accent;
@@ -118,7 +122,7 @@ function brandPanelTexture(spec: BoothSpec, accent: string, aspect: number) {
     g.stroke();
   }
   g.globalAlpha = 1;
-  g.fillStyle = "rgba(11,14,17,.82)";
+  g.fillStyle = "rgba(3,18,26,.85)";
   g.fillRect(W / 2 - 362, 96, 724, 192);
   g.textAlign = "center";
   g.textBaseline = "middle";
@@ -136,11 +140,11 @@ function brandPanelTexture(spec: BoothSpec, accent: string, aspect: number) {
 /** Totem: code at the top, status below, both languages. */
 function totemTexture(spec: BoothSpec, accent: string) {
   const { c, g } = textCanvas(256, 1024);
-  g.fillStyle = "#0e1114";
+  g.fillStyle = BRAND.night;
   g.fillRect(0, 0, 256, 1024);
   g.fillStyle = accent;
   g.fillRect(0, 0, 256, 220);
-  g.fillStyle = "#0e1114";
+  g.fillStyle = BRAND.night;
   g.textAlign = "center";
   g.textBaseline = "middle";
   fit(g, spec.code, 800, 96, LAT, 220);
@@ -227,8 +231,9 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   };
 
   const white = std(0xf4f5f6, { roughness: 0.45 });
-  const graphite = std(0x14181c, { roughness: 0.5 });
-  const metal = std(prem ? 0xe0b04a : 0x2a2f35, { roughness: 0.35, metalness: prem ? 0.55 : 0.6 });
+  const graphite = std(BRAND.night, { roughness: 0.5 });
+  const ocean = std(BRAND.ocean, { roughness: 0.55 });
+  const metal = std(prem ? BRAND.lime : 0x1d3a42, { roughness: 0.35, metalness: prem ? 0.2 : 0.6 });
   const floorMat = std(0xc4c9ce, { roughness: 0.3, metalness: 0.05 });
   const edge = glow(accent, 0.8, 2.6);
 
@@ -241,7 +246,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   // 2. back wall, side return on the left (one divider between neighbours), fascia band
   const wallT = 0.2;
   add(rbox(w, BOOTH.wall, wallT, 0.03), white, 0, f + BOOTH.wall / 2, -d / 2 + wallT / 2);
-  add(rbox(0.12, BOOTH.wall, 1.6, 0.03), white, -w / 2 + 0.06, f + BOOTH.wall / 2, -d / 2 + 0.8);
+  add(rbox(0.12, BOOTH.wall, 1.6, 0.03), ocean, -w / 2 + 0.06, f + BOOTH.wall / 2, -d / 2 + 0.8);
   const fasciaH = BOOTH.height - f - BOOTH.wall + 0.02;
   const fasciaY = f + BOOTH.wall + fasciaH / 2 - 0.02;
   add(rbox(w, fasciaH, 0.3, 0.03), graphite, 0, fasciaY, -d / 2 + 0.15);
@@ -262,14 +267,15 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const pTex = brandPanelTexture(spec, accent, panelW / panelH);
   const pMat = new THREE.MeshStandardMaterial({ map: pTex, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.25, roughness: 0.35 });
   pMat.userData = { day: 0.25, night: 0.9 };
-  add(new THREE.PlaneGeometry(panelW, panelH), pMat, panelX, f + 2.2, -d / 2 + wallT + 0.005, false);
+  add(new THREE.PlaneGeometry(panelW, panelH), pMat, panelX, f + 1.9, -d / 2 + wallT + 0.005, false);
   // 3b. half roof: covers the back half of the booth (2.5 m from the back wall), top at the fascia line.
   // The sign repeats on its front edge, facing the aisle; downlights and three spots sit underneath.
   const roofD = d / 2;
   const roofT = 0.14;
   const roofY = BOOTH.height - roofT / 2;
   const roofZ = -d / 2 + roofD / 2;
-  const roofTop = std(0x1a1e23, { roughness: 0.55 });
+  // roof: Ocean on every booth, Lime on premium so they read from above
+  const roofTop = std(prem ? BRAND.lime : BRAND.ocean, { roughness: 0.55 });
   const roofUnder = std(0xf2f3f4, { roughness: 0.5 });
   add(new THREE.BoxGeometry(w, roofT, roofD), roofTop, 0, roofY, roofZ);
   const under = add(new THREE.PlaneGeometry(w - 0.04, roofD - 0.04), roofUnder, 0, roofY - roofT / 2 - 0.004, roofZ, false);
@@ -318,7 +324,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   add(rbox(1.5, 1.05, 0.55, 0.05), white, cx, f + 0.525, d / 2 - 1.3);
   add(new THREE.BoxGeometry(1.52, 0.05, 0.57), prem ? metal : graphite, cx, f + 1.075, d / 2 - 1.3);
   add(new THREE.BoxGeometry(1.5, 0.04, 0.02), edge, cx, f + 0.75, d / 2 - 1.3 + 0.28, false);
-  const stool = std(0x2b3036, { roughness: 0.8 });
+  const stool = std(BRAND.ocean, { roughness: 0.8 });
   add(new THREE.CylinderGeometry(0.2, 0.17, 0.72, 16), stool, cx, f + 0.36, d / 2 - 2.0);
   // brochure stand
   add(rbox(0.4, 1.3, 0.3, 0.03), white, slotX(0) - 0.2, f + 0.65, -d / 2 + 0.6);
@@ -357,12 +363,12 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
 
   // 6. lounge slot: two armchairs, a low table, a plant
   const lx = slotX(slots - 1);
-  const fabric = std(prem ? 0x3a3326 : 0x2f343a, { roughness: 0.95 });
+  const fabric = std(prem ? BRAND.forest : BRAND.ocean, { roughness: 0.95 });
   for (const s of [-1, 1]) {
     add(rbox(0.8, 0.42, 0.8, 0.08), fabric, lx + s * 0.6, f + 0.21, -0.2);
     add(rbox(0.8, 0.45, 0.16, 0.06), fabric, lx + s * 0.6, f + 0.6, -0.55);
   }
-  add(new THREE.CylinderGeometry(0.38, 0.38, 0.38, 28), prem ? metal : white, lx, f + 0.19, 0.55);
+  add(new THREE.CylinderGeometry(0.38, 0.38, 0.38, 28), prem ? metal : std(BRAND.teal, { roughness: 0.6 }), lx, f + 0.19, 0.55);
   const pot = std(0xe9e6df, { roughness: 0.8 });
   const leaf = std(0x4f7d3a, { roughness: 0.9 });
   add(new THREE.CylinderGeometry(0.22, 0.17, 0.5, 16), pot, w / 2 - 0.35, f + 0.25, -d / 2 + 0.55);

@@ -106,9 +106,47 @@ export class VenueScene3 {
   private places = new Map<string, { x: number; z: number; w: number; d: number; rot: number; h: number; kind: string }>();
   private disposers: (() => void)[] = [];
   private mobile: boolean;
+  /** ?render=1: still-image mode for marketing renders (no menu offset, camera hook on window). */
+  private render = false;
 
   constructor(private cv: HTMLCanvasElement, private opts: Venue3Options) {
     this.mobile = Math.min(window.innerWidth, window.innerHeight) < 700;
+    this.render = new URLSearchParams(window.location.search).has("render");
+    if (this.render) {
+      (window as unknown as { __pcw: unknown }).__pcw = {
+        camera: (p: number[], t: number[], fov = 40) => {
+          this.tween = null;
+          this.controls.maxPolarAngle = Math.PI * 0.499; // allow eye-level stills
+          this.camera.fov = fov;
+          this.camera.updateProjectionMatrix();
+          this.camera.position.set(p[0], p[1], p[2]);
+          this.controls.target.set(t[0], t[1], t[2]);
+          this.controls.update();
+        },
+        night: (n: boolean) => this.setNight(n),
+        labels: (on: boolean) => this.setLayer("labels", on),
+        /** Video capture: stop the live loop, then draw one exact frame and return it as a JPEG data URL. */
+        pause: () => (this.paused = true),
+        frame: (o: { pos: number[]; target: number[]; fov?: number; night?: boolean; time?: number; w?: number; h?: number }) => {
+          this.paused = true;
+          if (o.w && o.h && (this.renderer.domElement.width !== o.w || this.renderer.domElement.height !== o.h)) {
+            this.renderer.setPixelRatio(1);
+            this.renderer.setSize(o.w, o.h, false);
+            this.composer.setPixelRatio(1);
+            this.composer.setSize(o.w, o.h);
+            this.camera.aspect = o.w / o.h;
+          }
+          if (typeof o.night === "boolean" && o.night !== this.night) this.setNight(o.night);
+          this.camera.fov = o.fov ?? 40;
+          this.camera.position.set(o.pos[0], o.pos[1], o.pos[2]);
+          this.camera.lookAt(o.target[0], o.target[1], o.target[2]);
+          this.camera.updateProjectionMatrix();
+          this.virtualTime = o.time ?? 0;
+          this.draw(1 / 30, this.virtualTime);
+          return this.renderer.domElement.toDataURL("image/jpeg", 0.95);
+        },
+      };
+    }
     const R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance", stencil: false, preserveDrawingBuffer: false });
     R.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.mobile ? 1.5 : 2));
     R.shadowMap.enabled = true;
@@ -373,6 +411,11 @@ export class VenueScene3 {
     sun.castShadow = true;
     const s = this.mobile ? 2048 : 4096;
     sun.shadow.mapSize.set(s, s);
+    if (this.render) {
+      sun.shadow.mapSize.set(4096, 4096);
+      sun.shadow.normalBias = 0.05;
+      sun.shadow.bias = -0.0005;
+    }
     Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 10, far: 220 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.03;
@@ -1034,7 +1077,7 @@ export class VenueScene3 {
     this.composer.setSize(w, h);
     this.labels.setSize(w, h);
     this.camera.aspect = w / h;
-    const inset = w > 900 ? 400 : 0; // desktop: the menu covers one side
+    const inset = w > 900 && !this.render ? 400 : 0; // desktop: the menu covers one side
     if (inset) this.camera.setViewOffset(w + inset, h, this.opts.locale === "ar" ? 0 : inset, 0, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
@@ -1057,7 +1100,11 @@ export class VenueScene3 {
     this.bloom.threshold = n ? 0.85 : 1.0;
   }
 
+  private paused = false;
+  private virtualTime = 0;
+
   private tick() {
+    if (this.paused) return;
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.tween) {
       const tw = this.tween;
@@ -1067,7 +1114,11 @@ export class VenueScene3 {
       if (t >= 1) this.tween = null;
     }
     this.controls.update();
-    const time = performance.now() / 1000;
+    this.draw(dt, performance.now() / 1000);
+    this.labels.render(this.scene, this.camera);
+  }
+
+  private draw(dt: number, time: number) {
     const base = this.night ? 0.7 : 0.45, peak = this.night ? 3 : 1.3;
     for (const m of this.flow) {
       const ph = (((time * 6 - (m.userData.i as number) * 0.5) % 12) + 12) % 12;
@@ -1075,7 +1126,6 @@ export class VenueScene3 {
     }
     if (this.sel?.group.visible) this.sel.mat.opacity = 0.55 + 0.4 * Math.sin(time * 4);
     this.composer.render(dt);
-    this.labels.render(this.scene, this.camera);
   }
 }
 
