@@ -263,13 +263,42 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const pMat = new THREE.MeshStandardMaterial({ map: pTex, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.25, roughness: 0.35 });
   pMat.userData = { day: 0.25, night: 0.9 };
   add(new THREE.PlaneGeometry(panelW, panelH), pMat, panelX, f + 2.2, -d / 2 + wallT + 0.005, false);
-  // three spots hang from the top of the wall, below the fascia, aimed at the cars
-  const spotY = f + BOOTH.wall - 0.12;
+  // 3b. half roof: covers the back half of the booth (2.5 m from the back wall), top at the fascia line.
+  // The sign repeats on its front edge, facing the aisle; downlights and three spots sit underneath.
+  const roofD = d / 2;
+  const roofT = 0.14;
+  const roofY = BOOTH.height - roofT / 2;
+  const roofZ = -d / 2 + roofD / 2;
+  const roofTop = std(0x1a1e23, { roughness: 0.55 });
+  const roofUnder = std(0xf2f3f4, { roughness: 0.5 });
+  add(new THREE.BoxGeometry(w, roofT, roofD), roofTop, 0, roofY, roofZ);
+  const under = add(new THREE.PlaneGeometry(w - 0.04, roofD - 0.04), roofUnder, 0, roofY - roofT / 2 - 0.004, roofZ, false);
+  under.rotation.x = Math.PI / 2;
+  // front edge band with the booth sign, plus an accent line along its bottom
+  const bandH = 0.42;
+  const bandZ = -d / 2 + roofD + 0.03;
+  add(rbox(w, bandH, 0.06, 0.02), graphite, 0, BOOTH.height - bandH / 2, bandZ);
+  const band = add(new THREE.PlaneGeometry(w - 0.04, bandH - 0.04), fMat, 0, BOOTH.height - bandH / 2, bandZ + 0.032, false);
+  add(new THREE.BoxGeometry(w, 0.03, 0.03), edge, 0, BOOTH.height - bandH - 0.01, bandZ + 0.02, false);
+  if (prem) add(new THREE.BoxGeometry(w + 0.04, 0.05, roofD + 0.08), metal, 0, BOOTH.height + 0.025, roofZ, false);
+  // slim steel tie rods from the wall head to the roof edge, at both ends
+  for (const sx of [-1, 1]) {
+    const rod = add(new THREE.CylinderGeometry(0.018, 0.018, Math.hypot(roofD, 0.9), 6), metal, sx * (w / 2 - 0.15), BOOTH.height + 0.45, roofZ, false);
+    rod.rotation.x = Math.atan2(-roofD, 0.9);
+    add(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), metal, sx * (w / 2 - 0.15), BOOTH.height + 0.45, -d / 2 + 0.1, false);
+  }
+  // downlights: a row of glowing discs under the roof, one per slot
+  const down = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d8, emissiveIntensity: 0.2, roughness: 0.3 });
+  down.userData = { day: 0.2, night: 2.2 };
+  for (let i = 0; i < slots; i++) {
+    const disc = add(new THREE.CircleGeometry(0.14, 20), down, slotX(i), roofY - roofT / 2 - 0.008, roofZ + 0.5, false);
+    disc.rotation.x = Math.PI / 2;
+  }
+  // three spots under the roof's front edge, aimed back at the cars and the brand panel
   for (const sx of [-0.33, 0, 0.33]) {
     const x = panelX + sx * panelW;
-    add(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 8), metal, x, spotY, -d / 2 + wallT + 0.3, false).rotation.x = Math.PI / 2;
-    const head = add(new THREE.CylinderGeometry(0.07, 0.1, 0.22, 16), graphite, x, spotY - 0.05, -d / 2 + wallT + 0.62, false);
-    head.rotation.x = -0.7;
+    const head = add(new THREE.CylinderGeometry(0.07, 0.1, 0.22, 16), graphite, x, roofY - roofT / 2 - 0.14, bandZ - 0.25, false);
+    head.rotation.x = 0.7;
   }
 
   // 4. reception slot: totem at the front corner and a counter

@@ -830,7 +830,8 @@ export class VenueScene3 {
   /** Festoon lights over the aisles for the evening. */
   private buildYardLights() {
     const pole = mat(0x2d3136, { roughness: 0.5, metalness: 0.6 });
-    const bulb = this.glow(0xffd590, 0.1, 3.2);
+    const bulb = new THREE.MeshStandardMaterial({ color: 0xf6f1e4, emissive: 0xffd590, emissiveIntensity: 0.05, roughness: 0.3 });
+    this.glowMats.push({ m: bulb, day: 0.05, night: 3.2 });
     const posts: [number, number][] = [[8.5, 10.6], [27, 10.6], [47, 10.6], [8.8, 25.7], [27.5, 25.7], [46.5, 25.7], [10.5, 44.2], [27, 44.2], [44, 44.2]];
     for (const [x, z] of posts) {
       this.add(this.world, new THREE.CylinderGeometry(0.06, 0.08, 6, 8), pole, x, 3, z);
