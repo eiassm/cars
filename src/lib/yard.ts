@@ -100,17 +100,20 @@ export const SPONSOR = (() => {
 
 /** Stage in the south driveway, facing north, LED wall at the back. */
 export const STAGE = { id: "stage", x: 25.8, z: 61.4, w: 12, d: 5, rot: 180 };
-/** Audience in front of the stage: 7 rows, centre aisle. [x, z, row] with row 0 nearest the stage. */
+/** Car runway (رمبة) down the middle of the audience: a 3 m inclined ramp from the south aisle up to the stage edge,
+ *  rising 0.2 m to 1.1 m (stage height). The show car parks on its upper part, between the two seat blocks. */
+export const RUNWAY = { x: 25.8, w: 3, z0: 49.0, z1: 58.9, h0: 0.2, h1: 1.1, carZ: 55.0 };
+/** Audience in front of the stage: two blocks either side of the runway, 9 rows. [x, z, row] with row 0 nearest the stage. */
 export const SEATS: [number, number, number][] = (() => {
-  const cx = 25.8, cz = 54.6, w = 13.6, d = 6.6;
+  const cx = 25.8, w = 13.6, front = 57.45;
   const out: [number, number, number][] = [];
-  for (let r = 0; r < 7; r++) {
-    const z = cz + d / 2 - 0.45 - r * 0.95;
-    for (let x = cx - w / 2 + 0.3; x < cx + w / 2 - 0.2; x += 0.58) if (Math.abs(x - cx) >= 0.8) out.push([x, z, r]);
+  for (let r = 0; r < 9; r++) {
+    const z = front - r * 0.95;
+    for (let x = cx - w / 2 + 0.3; x < cx + w / 2 - 0.2; x += 0.58) if (Math.abs(x - cx) >= RUNWAY.w / 2 + 1.1) out.push([x, z, r]);
   }
   return out;
 })();
-export const SEATS_AREA = { x: 25.8, z: 54.6, w: 13.6, d: 6.6 };
+export const SEATS_AREA = { x: 25.8, z: 53.6, w: 13.6, d: 8.6 };
 
 /** One-way visitor loop: in through the gate, past the stage, west to the banks, north aisle, east aisle, out. */
 export const ROUTE: [number, number][] = [
@@ -118,7 +121,7 @@ export const ROUTE: [number, number][] = [
 ];
 export const SPURS: [number, number][][] = [
   [[9, 25.7], [45.8, 25.7]],
-  [[25.8, 44.2], [25.8, 50.4]],
+  [[25.8, 44.2], [25.8, 48.6]],
 ];
 
 // Brand: Lime marks premium, Teal every other dealer booth.
@@ -189,7 +192,10 @@ export const YARD_ZONES: Zone[] = [
   {
     id: "stage", group: "prog", tag: "STAGE", x: 0, y: 0, w: 12, d: 5, swatch: "#7C8CFF",
     name: { ar: "المسرح الرئيسي", en: "Main stage" }, sub: { ar: `12 × 5 م · ${SEATS.length} مقعداً`, en: `12 × 5 m · ${SEATS.length} seats` },
-    note: { ar: "في الممر الجنوبي، بواجهته نحو الشمال وشاشة LED في الخلف: إطلاقات السيارات والعروض اليومية.", en: "In the south driveway, facing north with an LED wall behind: car launches and daily shows." },
+    note: {
+      ar: "في الممر الجنوبي، بواجهته نحو الشمال وشاشة LED في الخلف. سيارة العرض على منصة مائلة (رمبة) في وسط الجمهور، ترتفع حتى مستوى المسرح.",
+      en: "In the south driveway, facing north with an LED wall behind. The show car stands on a raised ramp in the middle of the audience, rising to stage level.",
+    },
   },
   {
     id: "gate", group: "prog", tag: "IN", x: 0, y: 0, w: 10, d: 2, swatch: "#B6F23A",

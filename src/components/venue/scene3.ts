@@ -12,7 +12,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import type { Locale } from "@/lib/i18n";
 import {
-  BANK_COLOR, BOOTHS, CYPRESS, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
+  BANK_COLOR, BOOTHS, CYPRESS, RUNWAY, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
 } from "@/lib/yard";
 import { buildStandardBooth, setBoothNight } from "./standardBooth";
 
@@ -182,6 +182,7 @@ export class VenueScene3 {
     this.buildKiosks();
     this.buildStage();
     this.buildSeats();
+    this.buildRunway();
     this.buildGate();
     this.buildRoute();
     this.buildYardLights();
@@ -825,6 +826,71 @@ export class VenueScene3 {
   }
   private ledCanvas: { c: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
   private ledTex: THREE.CanvasTexture | null = null;
+
+  /** The show car's runway (رمبة): an inclined platform down the middle of the audience, rising to stage level. */
+  private buildRunway() {
+    const R = RUNWAY, L = R.z1 - R.z0, dh = R.h1 - R.h0, slope = Math.atan2(dh, L);
+    const body = mat(0x03121a, { roughness: 0.4, metalness: 0.2 });
+    const lime = this.glow(LIME, 0.9, 0.9);
+    // side profile (z, y) extruded across the runway's width
+    const prof = new THREE.Shape([new THREE.Vector2(R.z0, 0), new THREE.Vector2(R.z1, 0), new THREE.Vector2(R.z1, R.h1), new THREE.Vector2(R.z0, R.h0)]);
+    const geo = new THREE.ExtrudeGeometry(prof, { depth: R.w, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2);
+    geo.translate(R.x + R.w / 2, 0.02, 0);
+    this.add(this.world, geo, body, 0, 0, 0, "stage");
+    // glossy deck on the slope
+    const top = this.add(this.world, new THREE.PlaneGeometry(R.w - 0.12, Math.hypot(L, dh) - 0.08), mat(0x0d1a20, { roughness: 0.42, metalness: 0.25 }), R.x, 0.025 + (R.h0 + R.h1) / 2, (R.z0 + R.z1) / 2, "stage", false);
+    top.rotation.x = -Math.PI / 2 - slope;
+    // lime LED along both top edges and across the low end
+    for (const sx of [-1, 1]) {
+      const e = this.add(this.world, new THREE.BoxGeometry(0.05, 0.05, Math.hypot(L, dh)), lime, R.x + sx * (R.w / 2 - 0.02), 0.03 + (R.h0 + R.h1) / 2, (R.z0 + R.z1) / 2, undefined, false);
+      e.rotation.x = -slope;
+    }
+    this.add(this.world, new THREE.BoxGeometry(R.w, 0.05, 0.05), lime, R.x, R.h0 + 0.02, R.z0 + 0.03, undefined, false);
+    // the car's place: a dashed footprint on the slope, read from the side, with two wheel stops
+    const { c, g } = canvas(440, 1000);
+    g.strokeStyle = "#B6F23A";
+    g.lineWidth = 14;
+    g.setLineDash([46, 28]);
+    g.beginPath();
+    g.roundRect(14, 14, 412, 972, 90);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "#B6F23A";
+    g.save();
+    g.translate(220, 500);
+    g.rotate(-Math.PI / 2);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `800 110px ${this.opts.fonts.latin}, sans-serif`;
+    g.fillText("SHOW CAR", 0, -70);
+    g.font = `700 90px ${this.opts.fonts.arabic}, sans-serif`;
+    g.fillText("سيارة العرض", 0, 70);
+    g.restore();
+    g.beginPath();
+    g.moveTo(220, 960);
+    g.lineTo(170, 890);
+    g.lineTo(270, 890);
+    g.closePath();
+    g.fill();
+    const fpMat = new THREE.MeshStandardMaterial({ map: tex(c), emissive: 0xffffff, emissiveMap: tex(c), emissiveIntensity: 0.5, transparent: true, depthWrite: false });
+    this.glowMats.push({ m: fpMat, day: 0.5, night: 0.9 });
+    const hAt = (z: number) => R.h0 + (dh * (z - R.z0)) / L;
+    const fp = this.add(this.world, new THREE.PlaneGeometry(2.15, 4.9), fpMat, R.x, 0.03 + hAt(R.carZ), R.carZ, undefined, false);
+    fp.rotation.x = -Math.PI / 2 - slope;
+    for (const sx of [-1, 1]) {
+      const z = R.carZ + 2.55;
+      const stop = this.add(this.world, rbox(0.5, 0.12, 0.25, 0.04), mat(0xb6f23a, { roughness: 0.5 }), R.x + sx * 0.8, 0.08 + hAt(z), z);
+      stop.rotation.x = -slope;
+    }
+    // at night a spot from the stage truss picks out the car
+    const spot = new THREE.SpotLight(0xfff3e0, 160, 22, 0.32, 0.5, 1.4);
+    spot.position.set(R.x + 3, 7, R.z1 - 0.5);
+    spot.target.position.set(R.x, hAt(R.carZ), R.carZ);
+    spot.visible = false;
+    this.nightOnly.push(spot);
+    this.world.add(spot, spot.target);
+  }
 
   private buildSeats() {
     const seatGeo = rbox(0.46, 0.08, 0.44, 0.03);
