@@ -26,6 +26,9 @@ const VIEWS: Record<string, [number, number, number, number, number, number]> = 
   front: [6, 9, 22, 6, 1, 0],
   corner: [26, 11, 17, 13, 1, 0],
   booth: [21, 3.2, 8.5, 21, 1.6, -2.5],
+  hero: [31, 2.6, 14, 19.5, 2.0, 2.6],
+  facing: [10.5, 2.3, 15.5, 10.5, 2.0, 2.5],
+  aerial: [-8, 11, 20, 10, 1, 0],
   top: [12, 34, 0.1, 12, 0, 0],
 };
 
@@ -63,7 +66,7 @@ export function BoothPreview() {
     const row = (specs: BoothSpec[], z: number, facing: 1 | -1) => {
       let x = 0;
       for (const s of specs) {
-        const b = buildStandardBooth(s);
+        const b = buildStandardBooth({ ...s, style: q.get("style") === "halfroof" ? "halfroof" : "portal", wallSide: facing === -1 ? "right" : "left" });
         b.position.set(x + s.width / 2, 0, z);
         if (facing === -1) {
           b.rotation.y = Math.PI;
@@ -99,7 +102,7 @@ export function BoothPreview() {
       sun.intensity = v ? 0.2 : 1.7;
       hemi.intensity = v ? 0.15 : 0.35;
       scene.environmentIntensity = v ? 0.12 : 0.45;
-      bloom.strength = v ? 0.7 : 0.08;
+      bloom.strength = v ? 0.45 : 0.08;
       renderer.toneMappingExposure = v ? 1 : 0.9;
       setBoothNight(island, v);
     };

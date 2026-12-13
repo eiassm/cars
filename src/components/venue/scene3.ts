@@ -704,11 +704,15 @@ export class VenueScene3 {
         }
       });
       this.booths.add(root);
-      this.places.set(id, { x, z, w, d, rot, h: 5.2, kind });
+      this.places.set(id, { x, z, w, d, rot, h: 5.0, kind });
     };
-    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
-    place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
-    place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
+    // Framed booths (Dec 2026): the solid side wall goes on each booth's west end, so the east ends of the rows,
+    // the premium corners, stay open to the east aisle. Local +x points west when the booth faces north.
+    const westWall = (rot: number) => (Math.cos(rot * DEG) >= 0 ? "left" : "right") as "left" | "right";
+    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot) }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
+    // media and sponsor meet at the north-east corner: both keep their wall at the north end
+    place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media", style: "portal", wallSide: "left" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
+    place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor", style: "portal", wallSide: "left" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
     this.booths.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       if (m && typeof m.userData?.day === "number") this.glowMats.push({ m, day: m.userData.day, night: m.userData.night });
@@ -717,28 +721,50 @@ export class VenueScene3 {
 
   /** Bank kiosk: local x along the wall (`along`), local z out from the wall (front faces +z). */
   private buildKiosks() {
+    // Same language as the booths: Night frame, chamfered front beam with the sign, bank-blue LED outline,
+    // Ocean back wall with a screen, a short roof over the back half, a light floor.
+    const night = mat(0x03121a, { roughness: 0.5 });
+    const ocean = mat(0x062a33, { roughness: 0.55 });
     const white = mat(0xf2f4f5, { roughness: 0.45 });
-    const dark = mat(0x101418, { roughness: 0.5 });
-    const floor = mat(0xdfe3e7, { roughness: 0.35 });
-    const blue = this.glow(BANK_COLOR, 0.8, 2.4);
-    const seat = mat(0x2b3036, { roughness: 0.85 });
-    const screen = this.glow(0x1d5aa8, 0.5, 1.4);
+    const floor = mat(0xc4c9ce, { roughness: 0.3 });
+    const blue = this.glow(BANK_COLOR, 0.9, 1.6);
+    const seat = mat(0x062a33, { roughness: 0.85 });
+    const screen = this.glow(0x1d5aa8, 0.5, 1.2);
+    const H = 2.95, canT = 0.45, ch = 0.22, f = 0.1;
     for (const k of KIOSKS) {
       const g = this.placed(k.x, k.z, k.rot);
       const w = k.along, d = k.deep, id = k.id;
-      this.add(g, rbox(w, 0.1, d, 0.03), floor, 0, 0.07, 0, id);
-      this.add(g, new THREE.BoxGeometry(w, 0.04, 0.04), blue, 0, 0.1, d / 2, undefined, false);
-      // back wall with a screen, a slim canopy on two posts
-      this.add(g, rbox(w, 2.6, 0.16, 0.03), white, 0, 1.4, -d / 2 + 0.08, id);
-      this.add(g, new THREE.PlaneGeometry(Math.min(2.2, w - 0.8), 1.1), screen, 0, 1.7, -d / 2 + 0.17, id, false);
-      for (const sx of [-1, 1]) this.add(g, new THREE.CylinderGeometry(0.04, 0.04, 2.75, 8), dark, sx * (w / 2 - 0.12), 1.45, d / 2 - 0.12);
-      this.add(g, rbox(w, 0.09, d, 0.02), white, 0, 2.86, 0, id);
-      const fascia = this.add(g, rbox(w, 0.45, 0.12, 0.02), dark, 0, 2.6, d / 2 - 0.06, id);
-      fascia.userData.sign = k.code;
+      const clear = H - canT - f;
+      this.add(g, rbox(w, f, d, 0.03), night, 0, f / 2, 0, id);
+      this.add(g, new THREE.BoxGeometry(w - 0.06, 0.01, d - 0.06), floor, 0, f + 0.005, 0, id, false);
+      this.add(g, new THREE.BoxGeometry(w, 0.035, 0.035), blue, 0, f - 0.02, d / 2 + 0.01, undefined, false);
+      this.add(g, rbox(w, clear, 0.16, 0.03), ocean, 0, f + clear / 2, -d / 2 + 0.08, id);
+      this.add(g, new THREE.PlaneGeometry(Math.min(2.2, w - 0.8), 1.1), screen, 0, f + 1.55, -d / 2 + 0.17, id, false);
+      for (const sx of [-1, 1]) this.add(g, new THREE.BoxGeometry(0.12, clear, 0.12), night, sx * (w / 2 - 0.06), f + clear / 2, d / 2 - 0.06, id);
+      // chamfered front beam
+      const prof = new THREE.Shape([
+        new THREE.Vector2(-w / 2, H - canT), new THREE.Vector2(w / 2, H - canT), new THREE.Vector2(w / 2, H - ch),
+        new THREE.Vector2(w / 2 - ch, H), new THREE.Vector2(-w / 2 + ch, H), new THREE.Vector2(-w / 2, H - ch),
+      ]);
+      const beam = new THREE.ExtrudeGeometry(prof, { depth: 0.5, bevelEnabled: false });
+      beam.translate(0, 0, d / 2 - 0.5);
+      this.add(g, beam, night, 0, 0, 0, id);
+      for (const sx of [-1, 1]) this.add(g, new THREE.BoxGeometry(0.12, 0.25, d - 0.5), night, sx * (w / 2 - 0.06), H - canT + 0.125, -0.25, id);
+      this.add(g, new THREE.BoxGeometry(w - 0.24, 0.12, d / 2), night, 0, H - canT + 0.06, -d / 4, id);
+      const sign = this.add(g, rbox(w - 2 * ch - 0.1, canT - 0.12, 0.04, 0.01), night, 0, H - canT / 2 - 0.01, d / 2 + 0.02, id, false);
+      sign.userData.sign = k.code;
+      // LED outline: around the beam's front and down both posts
+      const z = d / 2 + 0.03;
+      const pts: [number, number][] = [[-w / 2 + 0.02, f], [-w / 2 + 0.02, H - ch], [-w / 2 + ch, H - 0.02], [w / 2 - ch, H - 0.02], [w / 2 - 0.02, H - ch], [w / 2 - 0.02, f]];
+      for (let i = 1; i < pts.length; i++) {
+        const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+        const m = this.add(g, new THREE.BoxGeometry(Math.hypot(x2 - x1, y2 - y1), 0.035, 0.035), blue, (x1 + x2) / 2, (y1 + y2) / 2, z, undefined, false);
+        m.rotation.z = Math.atan2(y2 - y1, x2 - x1);
+      }
       // desk and two customer seats
-      this.add(g, rbox(1.8, 0.95, 0.6, 0.04), white, 0, 0.55, -0.4, id);
-      this.add(g, new THREE.BoxGeometry(1.82, 0.04, 0.62), blue, 0, 1.0, -0.4, undefined, false);
-      for (const sx of [-0.5, 0.5]) this.add(g, rbox(0.5, 0.48, 0.5, 0.08), seat, sx, 0.34, 0.6, id);
+      this.add(g, rbox(1.8, 0.95, 0.6, 0.04), white, 0, f + 0.475, -0.6, id);
+      this.add(g, new THREE.BoxGeometry(1.82, 0.04, 0.62), blue, 0, f + 0.97, -0.6, undefined, false);
+      for (const sx of [-0.5, 0.5]) this.add(g, rbox(0.5, 0.48, 0.5, 0.08), seat, sx, f + 0.24, 0.5, id);
       this.places.set(id, { x: k.x, z: k.z, w: k.along, d: k.deep, rot: k.rot, h: 3.6, kind: "bank" });
     }
   }

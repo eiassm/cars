@@ -32,6 +32,10 @@ export interface BoothSpec {
   width: 12 | 9;
   kind: BoothKind;
   brand?: { en: string; ar: string }; // exhibitor name once confirmed
+  /** "portal": chamfered frame with LED outlines and a half roof over the back (Dec 2026 proposal). Default: half roof only. */
+  style?: "halfroof" | "portal";
+  /** portal: which end carries the solid side wall, seen from the aisle. Default "right". */
+  wallSide?: "left" | "right";
 }
 
 const rbox = (w: number, h: number, d: number, r = 0.04) =>
@@ -237,6 +241,76 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const floorMat = std(0xc4c9ce, { roughness: 0.3, metalness: 0.05 });
   const edge = glow(accent, 0.8, 2.6);
 
+  const portal = spec.style === "portal";
+  const wallT = 0.2;
+  const sideT = 0.45; // portal: solid side wall on the right (+x)
+  let signMat: THREE.MeshStandardMaterial | null = null; // half roof: the fascia material, reused on the roof's front band
+  if (portal) {
+    // ---- portal booth: the framed entry sits at mid-depth; behind it the back wall, right wall and half roof;
+    // in front of it an open floor apron (2.5 m) on the aisle, edged with LED
+    const H = BOOTH.height + 0.1; // top of the roof
+    const canT = 0.5; // roof thickness
+    const ch = 0.32; // chamfer on the roof's top corners
+    const clear = H - canT - f; // clear height under the roof
+    add(rbox(w, f, d, 0.03), graphite, 0, f / 2, 0);
+    add(new THREE.BoxGeometry(w - 0.08, 0.01, d - 0.08), floorMat, 0, f + 0.005, 0, false);
+    add(rbox(w, clear, wallT, 0.03), ocean, 0, f + clear / 2, -d / 2 + wallT / 2);
+    const sx = spec.wallSide === "left" ? -1 : 1; // +1: wall at local +x
+    const frameD = d / 2; // the frame covers the back half; z = 0 is the framed entry
+    add(rbox(sideT, clear, frameD, 0.03), ocean, sx * (w / 2 - sideT / 2), f + clear / 2, -d / 2 + frameD / 2);
+    // frame, not a full roof: a chamfered front beam, slim beams along both sides, and the half roof over the back 2.5 m
+    const beamD = 0.6;
+    const prof = new THREE.Shape([
+      new THREE.Vector2(-w / 2, H - canT), new THREE.Vector2(w / 2, H - canT), new THREE.Vector2(w / 2, H - ch),
+      new THREE.Vector2(w / 2 - ch, H), new THREE.Vector2(-w / 2 + ch, H), new THREE.Vector2(-w / 2, H - ch),
+    ]);
+    const beamGeo = new THREE.ExtrudeGeometry(prof, { depth: beamD, bevelEnabled: false });
+    beamGeo.translate(0, 0, -beamD);
+    add(beamGeo, graphite, 0, 0, 0);
+    const topMat = std(prem ? BRAND.lime : BRAND.ocean, { roughness: 0.55 });
+    add(new THREE.BoxGeometry(w - 2 * ch, 0.03, beamD), topMat, 0, H + 0.015, -beamD / 2, false);
+    const sideLen = frameD - beamD;
+    const sideZ = -d / 2 + sideLen / 2;
+    add(new THREE.BoxGeometry(sideT, canT - ch, sideLen), graphite, sx * (w / 2 - sideT / 2), H - canT + (canT - ch) / 2, sideZ);
+    add(new THREE.BoxGeometry(0.2, 0.3, sideLen), graphite, -sx * (w / 2 - 0.1), H - canT + 0.15, sideZ);
+    const roofT = 0.2;
+    add(new THREE.BoxGeometry(w - sideT - 0.2, roofT, sideLen), graphite, -sx * (sideT / 2 - 0.1), H - canT + roofT / 2 + 0.1, sideZ);
+    add(new THREE.BoxGeometry(w - sideT - 0.2, 0.03, sideLen), topMat, -sx * (sideT / 2 - 0.1), H - canT + roofT + 0.115, sideZ, false);
+    // sign on the roof's front face
+    const signH = canT - 0.12;
+    const fTex = fasciaTexture(spec, accent, Math.round(((w - 2 * ch - 0.1) / signH) * 128));
+    const fMat = new THREE.MeshStandardMaterial({ map: fTex, emissive: 0xffffff, emissiveMap: fTex, emissiveIntensity: 0.35, roughness: 0.5 });
+    fMat.userData = { day: 0.35, night: 1 };
+    add(new THREE.PlaneGeometry(w - 2 * ch - 0.1, signH), fMat, 0, H - canT + 0.06 + signH / 2, 0.006, false);
+    // slim front post at the open (left) corner
+    add(new THREE.BoxGeometry(0.08, clear, 0.08), graphite, -sx * (w / 2 - 0.04), f + clear / 2, -0.04);
+    // LED outlines: the outer frame line, the inner line under the roof edge, the floor edge
+    const ledMat = glow(accent, 0.9, 1.5);
+    const led = (x1: number, y1: number, x2: number, y2: number, z: number) => {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const m = add(new THREE.BoxGeometry(len, 0.045, 0.045), ledMat, (x1 + x2) / 2, (y1 + y2) / 2, z, false);
+      m.rotation.z = Math.atan2(y2 - y1, x2 - x1);
+    };
+    const zf = 0.025;
+    const outer: [number, number][] = [[-w / 2 + 0.02, f], [-w / 2 + 0.02, H - ch], [-w / 2 + ch, H - 0.02], [w / 2 - ch, H - 0.02], [w / 2 - 0.02, H - ch], [w / 2 - 0.02, f]];
+    for (let i = 1; i < outer.length; i++) led(outer[i - 1][0], outer[i - 1][1], outer[i][0], outer[i][1], zf);
+    const yi = H - canT - 0.02;
+    const xo = -sx * (w / 2 - 0.16), xw = sx * (w / 2 - sideT - 0.02); // open-side and wall-side inner lines
+    led(xo, f, xo, yi, zf);
+    led(xo, yi, xw, yi, zf);
+    led(xw, yi, xw, f, zf);
+    add(new THREE.BoxGeometry(w, 0.04, 0.04), edge, 0, f - 0.03, d / 2 + 0.01, false);
+    add(new THREE.BoxGeometry(0.04, 0.04, d), edge, -sx * (w / 2 + 0.01), f - 0.03, 0, false);
+    add(new THREE.BoxGeometry(0.04, 0.04, d / 2), edge, sx * (w / 2 + 0.01), f - 0.03, d / 4, false); // open apron, right edge
+    // recessed square downlights in two rows, one pair per slot
+    const down = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 0.4, roughness: 0.3 });
+    down.userData = { day: 0.4, night: 2.4 };
+    for (let i = 0; i < slots; i++) for (const [zz, yy] of [[-1.6, H - canT + 0.096], [-0.3, H - canT - 0.004]]) {
+      const x = sx > 0 ? Math.min(slotX(i), w / 2 - sideT - 0.5) : Math.max(slotX(i), -w / 2 + sideT + 0.5);
+      const sq = add(new THREE.PlaneGeometry(0.42, 0.42), down, x, yy, zz, false);
+      sq.rotation.x = Math.PI / 2;
+    }
+  } else {
   // 1. raised showroom floor with a glowing edge on the three open sides
   add(rbox(w, f, d, 0.03), graphite, 0, f / 2, 0);
   add(new THREE.BoxGeometry(w - 0.08, 0.01, d - 0.08), floorMat, 0, f + 0.005, 0, false);
@@ -244,7 +318,6 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.04, d), edge, s * (w / 2 + 0.01), f - 0.03, 0, false);
 
   // 2. back wall, side return on the left (one divider between neighbours), fascia band
-  const wallT = 0.2;
   add(rbox(w, BOOTH.wall, wallT, 0.03), white, 0, f + BOOTH.wall / 2, -d / 2 + wallT / 2);
   add(rbox(0.12, BOOTH.wall, 1.6, 0.03), ocean, -w / 2 + 0.06, f + BOOTH.wall / 2, -d / 2 + 0.8);
   const fasciaH = BOOTH.height - f - BOOTH.wall + 0.02;
@@ -259,6 +332,8 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   back.rotation.y = Math.PI;
   if (prem) add(new THREE.BoxGeometry(w + 0.04, 0.05, 0.34), metal, 0, BOOTH.height + 0.01, -d / 2 + 0.15, false);
 
+  }
+
   // 3. brand panel behind the car bays, lit by three spots on arms from the fascia
   const carSlots = Array.from({ length: slots - 2 }, (_, i) => i + 1);
   const panelW = carSlots.length * BOOTH.slot - 0.6;
@@ -268,6 +343,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const pMat = new THREE.MeshStandardMaterial({ map: pTex, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.25, roughness: 0.35 });
   pMat.userData = { day: 0.25, night: 0.9 };
   add(new THREE.PlaneGeometry(panelW, panelH), pMat, panelX, f + 1.9, -d / 2 + wallT + 0.005, false);
+  if (!portal) {
   // 3b. half roof: covers the back half of the booth (2.5 m from the back wall), top at the fascia line.
   // The sign repeats on its front edge, facing the aisle; downlights and three spots sit underneath.
   const roofD = d / 2;
@@ -284,7 +360,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const bandH = 0.42;
   const bandZ = -d / 2 + roofD + 0.03;
   add(rbox(w, bandH, 0.06, 0.02), graphite, 0, BOOTH.height - bandH / 2, bandZ);
-  const band = add(new THREE.PlaneGeometry(w - 0.04, bandH - 0.04), fMat, 0, BOOTH.height - bandH / 2, bandZ + 0.032, false);
+  add(new THREE.PlaneGeometry(w - 0.04, bandH - 0.04), signMat ?? graphite, 0, BOOTH.height - bandH / 2, bandZ + 0.032, false);
   add(new THREE.BoxGeometry(w, 0.03, 0.03), edge, 0, BOOTH.height - bandH - 0.01, bandZ + 0.02, false);
   if (prem) add(new THREE.BoxGeometry(w + 0.04, 0.05, roofD + 0.08), metal, 0, BOOTH.height + 0.025, roofZ, false);
   // slim steel tie rods from the wall head to the roof edge, at both ends
@@ -305,6 +381,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
     const x = panelX + sx * panelW;
     const head = add(new THREE.CylinderGeometry(0.07, 0.1, 0.22, 16), graphite, x, roofY - roofT / 2 - 0.14, bandZ - 0.25, false);
     head.rotation.x = 0.7;
+  }
   }
 
   // 4. reception slot: totem at the front corner and a counter
@@ -362,7 +439,8 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   if (carSlots.length < 2 && spec.kind !== "media") charger(slotX(slots - 1) + 0.6); // 9 m booth: second charger in the lounge slot
 
   // 6. lounge slot: two armchairs, a low table, a plant
-  const lx = slotX(slots - 1);
+  const wallRight = portal && spec.wallSide !== "left";
+  const lx = slotX(slots - 1) - (wallRight ? 0.35 : 0);
   const fabric = std(prem ? BRAND.forest : BRAND.ocean, { roughness: 0.95 });
   for (const s of [-1, 1]) {
     add(rbox(0.8, 0.42, 0.8, 0.08), fabric, lx + s * 0.6, f + 0.21, -0.2);
@@ -371,8 +449,8 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   add(new THREE.CylinderGeometry(0.38, 0.38, 0.38, 28), prem ? metal : std(BRAND.teal, { roughness: 0.6 }), lx, f + 0.19, 0.55);
   const pot = std(0xe9e6df, { roughness: 0.8 });
   const leaf = std(0x4f7d3a, { roughness: 0.9 });
-  add(new THREE.CylinderGeometry(0.22, 0.17, 0.5, 16), pot, w / 2 - 0.35, f + 0.25, -d / 2 + 0.55);
-  add(new THREE.IcosahedronGeometry(0.5, 1), leaf, w / 2 - 0.35, f + 1.0, -d / 2 + 0.55).scale.set(0.9, 1.3, 0.9);
+  add(new THREE.CylinderGeometry(0.22, 0.17, 0.5, 16), pot, w / 2 - (wallRight ? 0.8 : 0.35), f + 0.25, -d / 2 + 0.55);
+  add(new THREE.IcosahedronGeometry(0.5, 1), leaf, w / 2 - (wallRight ? 0.8 : 0.35), f + 1.0, -d / 2 + 0.55).scale.set(0.9, 1.3, 0.9);
 
   return root;
 }
