@@ -116,6 +116,9 @@ const ar = {
     journey: {
       start: "جولة الزائر",
       startLong: "ابدأ جولة الزائر",
+      skip: "تخطّي الجولة",
+      pause: "إيقاف مؤقت",
+      play: "متابعة الجولة",
       prev: "السابق",
       next: "التالي",
       done: "إنهاء الجولة",
@@ -124,7 +127,7 @@ const ar = {
       steps: [
         { id: "gate", title: "الدخول", text: "فتحة واحدة بعرض 10 م في الجدار الشرقي، من الشارع الشرقي. التذاكر داخل البوابة، ومن هنا يبدأ مسار الزائر باتجاه واحد." },
         { id: "pr05", title: "أول جناح يراه الزائر", text: "PR05 في مواجهة الداخل مباشرة، على الممر الجنوبي المؤدي إلى المسرح. أحد ستة أجنحة مميّزة في أطراف الصفوف." },
-        { id: "stage", title: "المسرح الرئيسي", text: "في الممر الجنوبي بواجهته نحو الشمال: إطلاقات السيارات والعروض اليومية أمام 140 مقعداً، وبجانبه جناحا PR06 وP12." },
+        { id: "stage", title: "المسرح الرئيسي", text: "في الممر الجنوبي بواجهته نحو الشمال، أمام 126 مقعداً. سيارة العرض على منصة مائلة في وسط الجمهور ترتفع حتى مستوى المسرح، وبجانبه جناحا PR06 وP12." },
         { id: "b1", title: "أكشاك البنوك", text: "تسعة أكشاك بنكية على الجدار الغربي، يمر بها كل زائر بعد المسرح: عروض تمويل السيارات الكهربائية." },
         { id: "p03", title: "الممر الشمالي", text: "أربعة أجنحة 12 × 5 م على الجدار الشمالي، والجزيرة العليا بأجنحتها الستة في مواجهتها." },
         { id: "media", title: "الإعلام والراعي", text: "استوديو الإعلام في الزاوية الشمالية الشرقية، متصل بجناح الراعي الرئيسي على الجدار المائل." },
@@ -136,6 +139,7 @@ const ar = {
     hint: "اسحب للتدوير · مرّر للتكبير · اضغط على أي جناح",
     note: "المخطط v17 على مخطط الموقع بمقياس 1:250. القياسات تقريبية إلى حين المسح الميداني.",
     contactBooth: "تواصل معنا بخصوص هذا الجناح",
+    cam: { left: "تدوير لليسار", right: "تدوير لليمين", zoomIn: "تقريب", zoomOut: "تبعيد" },
     contactBank: "تواصل معنا بخصوص الأكشاك البنكية",
     contact: "تواصل معنا",
   },
@@ -277,6 +281,9 @@ const en: Dictionary = {
     journey: {
       start: "Visitor journey",
       startLong: "Start the visitor journey",
+      skip: "Skip the tour",
+      pause: "Pause",
+      play: "Resume the tour",
       prev: "Back",
       next: "Next",
       done: "Finish",
@@ -285,7 +292,7 @@ const en: Dictionary = {
       steps: [
         { id: "gate", title: "Arrive", text: "One 10 m opening in the east wall, from the east road. Tickets just inside; from here the route runs one way around the yard." },
         { id: "pr05", title: "The first booth you see", text: "PR05 faces you as you walk in, on the south aisle to the stage. One of six premium booths at the ends of the rows." },
-        { id: "stage", title: "Main stage", text: "In the south driveway, facing north: car launches and daily shows in front of 140 seats, with PR06 and P12 on either side." },
+        { id: "stage", title: "Main stage", text: "In the south driveway, facing north, in front of 126 seats. The show car stands on a raised ramp in the middle of the audience, rising to stage level, with PR06 and P12 on either side." },
         { id: "b1", title: "Bank kiosks", text: "Nine bank kiosks along the west wall that every visitor passes after the stage: EV finance offers." },
         { id: "p03", title: "North aisle", text: "Four 12 × 5 m booths along the north wall, with the six booths of the upper island facing them." },
         { id: "media", title: "Media & sponsor", text: "The media studio in the north-east corner, joined to the main sponsor's booth on the sloped wall." },
@@ -297,6 +304,7 @@ const en: Dictionary = {
     hint: "Drag to rotate · scroll to zoom · tap any booth",
     note: "Floor plan v17 on the 1:250 site plan. Dimensions are approximate until the site survey.",
     contactBooth: "Contact us about this booth",
+    cam: { left: "Turn left", right: "Turn right", zoomIn: "Zoom in", zoomOut: "Zoom out" },
     contactBank: "Contact us about the bank kiosks",
     contact: "Contact us",
   },

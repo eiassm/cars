@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Globe, LocateFixed, MapPin, MessageCircle, Moon, PlugZap, Search, Sun, X, Zap } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Globe, LocateFixed, MapPin, MessageCircle, Minus, Moon, Pause, Play, PlugZap, Plus, RotateCcw, RotateCw, Search, Sun, X, Zap } from "lucide-react";
 import { type Zone, type ZoneGroup } from "@/lib/expo";
 import { BANK_COLOR, CHARGERS, KIND_COLOR, KIND_LABEL, SEATS, YARD_AREA, YARD_ZONES } from "@/lib/yard";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -23,7 +23,8 @@ const EV_SWATCH = (z: Zone) => z.swatch;
 export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
   const e = t.ev, v = t.venue;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { sceneRef, status, sel, setSel } = useVenueScene3(canvasRef, lang);
+  const grabRef = useRef<(() => void) | null>(null);
+  const { sceneRef, status, sel, setSel } = useVenueScene3(canvasRef, lang, grabRef);
   const [view, setView] = useState<ViewKey>("perspective");
   const [night, setNight] = useState(false);
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({ labels: true, lines: true, surroundings: true });
@@ -31,14 +32,26 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [menuOpen, setMenuOpen] = useState(true);
   const [tour, setTour] = useState<number | null>(null);
+  /** The tour plays itself on a first visit until the visitor takes over. */
+  const [auto, setAuto] = useState(false);
   const steps = e.journey.steps;
   const goStep = (i: number | null) => {
     setTour(i);
-    if (i === null) return;
+    if (i === null) {
+      setAuto(false);
+      return;
+    }
     const id = steps[i].id;
     setSel(id);
     sceneRef.current?.select(id);
   };
+  const endTour = () => {
+    goStep(null);
+    setSel(null);
+    sceneRef.current?.setView("perspective");
+    setView("perspective");
+  };
+  const STEP_MS = 6500;
   // phones: start with the 3D in view; the menu opens from its button
   useEffect(() => {
     if (window.innerWidth >= 700) return;
@@ -64,6 +77,90 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
     }, 0);
     return () => clearTimeout(id);
   }, [status, sceneRef, setSel, steps]);
+
+  // First visit: once the opening fly-in lands, the visitor journey plays by itself.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const q = new URLSearchParams(window.location.search);
+    if (["zone", "tour", "still", "render", "stage"].some((k) => q.has(k))) return;
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem("pcw-tour-seen") === "1";
+      window.localStorage.setItem("pcw-tour-seen", "1");
+    } catch {}
+    if (seen) return;
+    const t = setTimeout(() => {
+      setAuto(true);
+      setTour(0);
+      setSel(steps[0].id);
+      sceneRef.current?.select(steps[0].id);
+    }, 3900);
+    return () => clearTimeout(t);
+  }, [status, sceneRef, setSel, steps]);
+
+  // Auto tour: next step every STEP_MS; after the last, back to the overview.
+  useEffect(() => {
+    if (!auto || tour === null) return;
+    const t = setTimeout(() => {
+      if (tour < steps.length - 1) {
+        setTour(tour + 1);
+        setSel(steps[tour + 1].id);
+        sceneRef.current?.select(steps[tour + 1].id);
+      } else {
+        setAuto(false);
+        setTour(null);
+        setSel(null);
+        sceneRef.current?.setView("perspective");
+        setView("perspective");
+      }
+    }, STEP_MS);
+    return () => clearTimeout(t);
+  }, [auto, tour, steps, sceneRef, setSel]);
+
+  // Grabbing the camera hands control to the visitor.
+  useEffect(() => {
+    grabRef.current = () => setAuto(false);
+  }, []);
+
+  // Keyboard: arrows step the tour while it is open, otherwise they turn, tilt and zoom the camera.
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const el = ev.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const rtl = lang === "ar";
+      const sc = sceneRef.current;
+      if (!sc) return;
+      if (tour !== null && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+        const fwd = (ev.key === "ArrowRight") !== rtl;
+        const i = Math.min(steps.length - 1, Math.max(0, tour + (fwd ? 1 : -1)));
+        setAuto(false);
+        if (i !== tour) {
+          setTour(i);
+          setSel(steps[i].id);
+          sc.select(steps[i].id);
+        }
+        ev.preventDefault();
+        return;
+      }
+      const map: Record<string, () => void> = {
+        ArrowLeft: () => sc.orbit(-20),
+        ArrowRight: () => sc.orbit(20),
+        ArrowUp: () => sc.orbit(0, -8),
+        ArrowDown: () => sc.orbit(0, 8),
+        "+": () => sc.zoomBy(0.8),
+        "=": () => sc.zoomBy(0.8),
+        "-": () => sc.zoomBy(1.25),
+      };
+      const fn = map[ev.key];
+      if (fn) {
+        setAuto(false);
+        fn();
+        ev.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lang, sceneRef, setSel, steps, tour]);
 
   // Push UI state into the scene once it is ready, and whenever it changes.
   useEffect(() => { sceneRef.current?.setNight(night); }, [sceneRef, night, status]);
@@ -140,6 +237,13 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
         {tour === null && <span className="ev__hint">{e.hint}</span>}
       </div>
 
+      <div className="ev-cam" role="group" aria-label={v.views.perspective}>
+        <button type="button" aria-label={e.cam.zoomIn} title={e.cam.zoomIn} onClick={() => { setAuto(false); sceneRef.current?.zoomBy(0.75); }}><Plus size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label={e.cam.zoomOut} title={e.cam.zoomOut} onClick={() => { setAuto(false); sceneRef.current?.zoomBy(1.33); }}><Minus size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label={e.cam.left} title={e.cam.left} onClick={() => { setAuto(false); sceneRef.current?.orbit(-30); }}><RotateCcw size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label={e.cam.right} title={e.cam.right} onClick={() => { setAuto(false); sceneRef.current?.orbit(30); }}><RotateCw size={18} aria-hidden="true" /></button>
+      </div>
+
       {tour !== null && (
         <section className="ev-tour" aria-live="polite" aria-label={e.journey.start}>
           <div className="ev-tour__head">
@@ -149,20 +253,25 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
             </div>
             <button type="button" className="ev-icon" aria-label={e.journey.close} onClick={() => goStep(null)}><X size={16} aria-hidden="true" /></button>
           </div>
+          {auto && <div className="ev-tour__bar" key={tour} style={{ animationDuration: `${STEP_MS}ms` }} aria-hidden="true" />}
           <h2>{steps[tour].title}</h2>
           <p>{steps[tour].text}</p>
           <div className="ev-tour__nav">
-            <button type="button" className="ev-tour__prev" disabled={tour === 0} onClick={() => goStep(tour - 1)}>
+            <button type="button" className="ev-tour__prev" disabled={tour === 0} onClick={() => { setAuto(false); goStep(tour - 1); }}>
               {lang === "ar" ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}{e.journey.prev}
             </button>
+            <button type="button" className="ev-tour__pp" aria-label={auto ? e.journey.pause : e.journey.play} title={auto ? e.journey.pause : e.journey.play} onClick={() => setAuto(!auto)}>
+              {auto ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+            </button>
             {tour < steps.length - 1 ? (
-              <button type="button" className="ev-tour__next" onClick={() => goStep(tour + 1)}>
+              <button type="button" className="ev-tour__next" onClick={() => { setAuto(false); goStep(tour + 1); }}>
                 {e.journey.next}{lang === "ar" ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
               </button>
             ) : (
-              <button type="button" className="ev-tour__next" onClick={() => { goStep(null); setSel(null); goView("perspective"); }}>{e.journey.done}</button>
+              <button type="button" className="ev-tour__next" onClick={endTour}>{e.journey.done}</button>
             )}
           </div>
+          {auto && <button type="button" className="ev-tour__skip" onClick={endTour}>{e.journey.skip}</button>}
         </section>
       )}
 

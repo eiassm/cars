@@ -12,7 +12,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import type { Locale } from "@/lib/i18n";
 import {
-  BANK_COLOR, BOOTHS, CYPRESS, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
+  BANK_COLOR, BOOTHS, CYPRESS, RUNWAY, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
 } from "@/lib/yard";
 import { buildStandardBooth, setBoothNight } from "./standardBooth";
 
@@ -26,6 +26,8 @@ export type Venue3Options = {
   onReady: () => void;
   /** Skip the opening fly-in (deep links, screenshots). */
   noIntro?: boolean;
+  /** The visitor grabbed the camera (drag, pinch, wheel). */
+  onInteract?: () => void;
 };
 
 const DEG = Math.PI / 180;
@@ -180,6 +182,7 @@ export class VenueScene3 {
     this.buildKiosks();
     this.buildStage();
     this.buildSeats();
+    this.buildRunway();
     this.buildGate();
     this.buildRoute();
     this.buildYardLights();
@@ -192,7 +195,10 @@ export class VenueScene3 {
     this.controls.maxDistance = 220;
     this.controls.maxPolarAngle = 1.45;
     this.controls.screenSpacePanning = false;
-    this.controls.addEventListener("start", () => (this.tween = null));
+    this.controls.addEventListener("start", () => {
+      this.tween = null;
+      this.opts.onInteract?.();
+    });
 
     const end = this.viewPose("perspective");
     if (opts.noIntro) {
@@ -249,6 +255,22 @@ export class VenueScene3 {
     if (key === "lines") this.routeGroup.visible = on;
   }
 
+  /** Turn the camera around its target: azimuth (left/right) and tilt (up/down), in degrees. */
+  orbit(dAz: number, dTilt = 0) {
+    const t = this.controls.target, p = this.camera.position.clone().sub(t);
+    const sph = new THREE.Spherical().setFromVector3(p);
+    sph.theta += dAz * DEG;
+    sph.phi = Math.min(this.controls.maxPolarAngle, Math.max(0.15, sph.phi + dTilt * DEG));
+    this.flyTo(new THREE.Vector3().setFromSpherical(sph).add(t), t.clone(), 0.45);
+  }
+
+  /** Move the camera towards (f < 1) or away from (f > 1) its target. */
+  zoomBy(f: number) {
+    const t = this.controls.target, p = this.camera.position.clone().sub(t);
+    const d = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, p.length() * f));
+    this.flyTo(p.setLength(d).add(t), t.clone(), 0.35);
+  }
+
   setView(key: ViewKey) {
     const v = this.viewPose(key);
     this.flyTo(v.pos, v.target, 1.4);
@@ -269,7 +291,7 @@ export class VenueScene3 {
     const turn = 0.5;
     const fx = front[0] * Math.cos(turn) - front[1] * Math.sin(turn);
     const fz = front[0] * Math.sin(turn) + front[1] * Math.cos(turn);
-    let dist = p.kind === "bank" ? 13 : p.kind === "stage" ? 24 : Math.max(14, p.w * 1.55);
+    let dist = p.kind === "bank" ? 13 : p.kind === "stage" ? 24 : p.kind === "gate" ? 26 : Math.max(14, p.w * 1.55);
     const host = this.cv.parentElement as HTMLElement;
     if (host.clientWidth < host.clientHeight) dist *= 1.45;
     const ty = p.kind === "stage" ? 2.5 : 1.2;
@@ -683,11 +705,15 @@ export class VenueScene3 {
         }
       });
       this.booths.add(root);
-      this.places.set(id, { x, z, w, d, rot, h: 5.2, kind });
+      this.places.set(id, { x, z, w, d, rot, h: 5.0, kind });
     };
-    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
-    place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
-    place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
+    // Framed booths (Dec 2026): the solid side wall goes on each booth's west end, so the east ends of the rows,
+    // the premium corners, stay open to the east aisle. Local +x points west when the booth faces north.
+    const westWall = (rot: number) => (Math.cos(rot * DEG) >= 0 ? "left" : "right") as "left" | "right";
+    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot) }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
+    // media and sponsor meet at the north-east corner: both keep their wall at the north end
+    place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media", style: "portal", wallSide: "left" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
+    place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor", style: "portal", wallSide: "left" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
     this.booths.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       if (m && typeof m.userData?.day === "number") this.glowMats.push({ m, day: m.userData.day, night: m.userData.night });
@@ -696,28 +722,50 @@ export class VenueScene3 {
 
   /** Bank kiosk: local x along the wall (`along`), local z out from the wall (front faces +z). */
   private buildKiosks() {
+    // Same language as the booths: Night frame, chamfered front beam with the sign, bank-blue LED outline,
+    // Ocean back wall with a screen, a short roof over the back half, a light floor.
+    const night = mat(0x03121a, { roughness: 0.5 });
+    const ocean = mat(0x062a33, { roughness: 0.55 });
     const white = mat(0xf2f4f5, { roughness: 0.45 });
-    const dark = mat(0x101418, { roughness: 0.5 });
-    const floor = mat(0xdfe3e7, { roughness: 0.35 });
-    const blue = this.glow(BANK_COLOR, 0.8, 2.4);
-    const seat = mat(0x2b3036, { roughness: 0.85 });
-    const screen = this.glow(0x1d5aa8, 0.5, 1.4);
+    const floor = mat(0xc4c9ce, { roughness: 0.3 });
+    const blue = this.glow(BANK_COLOR, 0.9, 1.6);
+    const seat = mat(0x062a33, { roughness: 0.85 });
+    const screen = this.glow(0x1d5aa8, 0.5, 1.2);
+    const H = 2.95, canT = 0.45, ch = 0.22, f = 0.1;
     for (const k of KIOSKS) {
       const g = this.placed(k.x, k.z, k.rot);
       const w = k.along, d = k.deep, id = k.id;
-      this.add(g, rbox(w, 0.1, d, 0.03), floor, 0, 0.07, 0, id);
-      this.add(g, new THREE.BoxGeometry(w, 0.04, 0.04), blue, 0, 0.1, d / 2, undefined, false);
-      // back wall with a screen, a slim canopy on two posts
-      this.add(g, rbox(w, 2.6, 0.16, 0.03), white, 0, 1.4, -d / 2 + 0.08, id);
-      this.add(g, new THREE.PlaneGeometry(Math.min(2.2, w - 0.8), 1.1), screen, 0, 1.7, -d / 2 + 0.17, id, false);
-      for (const sx of [-1, 1]) this.add(g, new THREE.CylinderGeometry(0.04, 0.04, 2.75, 8), dark, sx * (w / 2 - 0.12), 1.45, d / 2 - 0.12);
-      this.add(g, rbox(w, 0.09, d, 0.02), white, 0, 2.86, 0, id);
-      const fascia = this.add(g, rbox(w, 0.45, 0.12, 0.02), dark, 0, 2.6, d / 2 - 0.06, id);
-      fascia.userData.sign = k.code;
+      const clear = H - canT - f;
+      this.add(g, rbox(w, f, d, 0.03), night, 0, f / 2, 0, id);
+      this.add(g, new THREE.BoxGeometry(w - 0.06, 0.01, d - 0.06), floor, 0, f + 0.005, 0, id, false);
+      this.add(g, new THREE.BoxGeometry(w, 0.035, 0.035), blue, 0, f - 0.02, d / 2 + 0.01, undefined, false);
+      this.add(g, rbox(w, clear, 0.16, 0.03), ocean, 0, f + clear / 2, -d / 2 + 0.08, id);
+      this.add(g, new THREE.PlaneGeometry(Math.min(2.2, w - 0.8), 1.1), screen, 0, f + 1.55, -d / 2 + 0.17, id, false);
+      for (const sx of [-1, 1]) this.add(g, new THREE.BoxGeometry(0.12, clear, 0.12), night, sx * (w / 2 - 0.06), f + clear / 2, d / 2 - 0.06, id);
+      // chamfered front beam
+      const prof = new THREE.Shape([
+        new THREE.Vector2(-w / 2, H - canT), new THREE.Vector2(w / 2, H - canT), new THREE.Vector2(w / 2, H - ch),
+        new THREE.Vector2(w / 2 - ch, H), new THREE.Vector2(-w / 2 + ch, H), new THREE.Vector2(-w / 2, H - ch),
+      ]);
+      const beam = new THREE.ExtrudeGeometry(prof, { depth: 0.5, bevelEnabled: false });
+      beam.translate(0, 0, d / 2 - 0.5);
+      this.add(g, beam, night, 0, 0, 0, id);
+      for (const sx of [-1, 1]) this.add(g, new THREE.BoxGeometry(0.12, 0.25, d - 0.5), night, sx * (w / 2 - 0.06), H - canT + 0.125, -0.25, id);
+      this.add(g, new THREE.BoxGeometry(w - 0.24, 0.12, d / 2), night, 0, H - canT + 0.06, -d / 4, id);
+      const sign = this.add(g, rbox(w - 2 * ch - 0.1, canT - 0.12, 0.04, 0.01), night, 0, H - canT / 2 - 0.01, d / 2 + 0.02, id, false);
+      sign.userData.sign = k.code;
+      // LED outline: around the beam's front and down both posts
+      const z = d / 2 + 0.03;
+      const pts: [number, number][] = [[-w / 2 + 0.02, f], [-w / 2 + 0.02, H - ch], [-w / 2 + ch, H - 0.02], [w / 2 - ch, H - 0.02], [w / 2 - 0.02, H - ch], [w / 2 - 0.02, f]];
+      for (let i = 1; i < pts.length; i++) {
+        const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+        const m = this.add(g, new THREE.BoxGeometry(Math.hypot(x2 - x1, y2 - y1), 0.035, 0.035), blue, (x1 + x2) / 2, (y1 + y2) / 2, z, undefined, false);
+        m.rotation.z = Math.atan2(y2 - y1, x2 - x1);
+      }
       // desk and two customer seats
-      this.add(g, rbox(1.8, 0.95, 0.6, 0.04), white, 0, 0.55, -0.4, id);
-      this.add(g, new THREE.BoxGeometry(1.82, 0.04, 0.62), blue, 0, 1.0, -0.4, undefined, false);
-      for (const sx of [-0.5, 0.5]) this.add(g, rbox(0.5, 0.48, 0.5, 0.08), seat, sx, 0.34, 0.6, id);
+      this.add(g, rbox(1.8, 0.95, 0.6, 0.04), white, 0, f + 0.475, -0.6, id);
+      this.add(g, new THREE.BoxGeometry(1.82, 0.04, 0.62), blue, 0, f + 0.97, -0.6, undefined, false);
+      for (const sx of [-0.5, 0.5]) this.add(g, rbox(0.5, 0.48, 0.5, 0.08), seat, sx, f + 0.24, 0.5, id);
       this.places.set(id, { x: k.x, z: k.z, w: k.along, d: k.deep, rot: k.rot, h: 3.6, kind: "bank" });
     }
   }
@@ -778,6 +826,71 @@ export class VenueScene3 {
   }
   private ledCanvas: { c: HTMLCanvasElement; g: CanvasRenderingContext2D } | null = null;
   private ledTex: THREE.CanvasTexture | null = null;
+
+  /** The show car's runway (رمبة): an inclined platform down the middle of the audience, rising to stage level. */
+  private buildRunway() {
+    const R = RUNWAY, L = R.z1 - R.z0, dh = R.h1 - R.h0, slope = Math.atan2(dh, L);
+    const body = mat(0x03121a, { roughness: 0.4, metalness: 0.2 });
+    const lime = this.glow(LIME, 0.9, 0.9);
+    // side profile (z, y) extruded across the runway's width
+    const prof = new THREE.Shape([new THREE.Vector2(R.z0, 0), new THREE.Vector2(R.z1, 0), new THREE.Vector2(R.z1, R.h1), new THREE.Vector2(R.z0, R.h0)]);
+    const geo = new THREE.ExtrudeGeometry(prof, { depth: R.w, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2);
+    geo.translate(R.x + R.w / 2, 0.02, 0);
+    this.add(this.world, geo, body, 0, 0, 0, "stage");
+    // glossy deck on the slope
+    const top = this.add(this.world, new THREE.PlaneGeometry(R.w - 0.12, Math.hypot(L, dh) - 0.08), mat(0x0d1a20, { roughness: 0.42, metalness: 0.25 }), R.x, 0.025 + (R.h0 + R.h1) / 2, (R.z0 + R.z1) / 2, "stage", false);
+    top.rotation.x = -Math.PI / 2 - slope;
+    // lime LED along both top edges and across the low end
+    for (const sx of [-1, 1]) {
+      const e = this.add(this.world, new THREE.BoxGeometry(0.05, 0.05, Math.hypot(L, dh)), lime, R.x + sx * (R.w / 2 - 0.02), 0.03 + (R.h0 + R.h1) / 2, (R.z0 + R.z1) / 2, undefined, false);
+      e.rotation.x = -slope;
+    }
+    this.add(this.world, new THREE.BoxGeometry(R.w, 0.05, 0.05), lime, R.x, R.h0 + 0.02, R.z0 + 0.03, undefined, false);
+    // the car's place: a dashed footprint on the slope, read from the side, with two wheel stops
+    const { c, g } = canvas(440, 1000);
+    g.strokeStyle = "#B6F23A";
+    g.lineWidth = 14;
+    g.setLineDash([46, 28]);
+    g.beginPath();
+    g.roundRect(14, 14, 412, 972, 90);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "#B6F23A";
+    g.save();
+    g.translate(220, 500);
+    g.rotate(-Math.PI / 2);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `800 110px ${this.opts.fonts.latin}, sans-serif`;
+    g.fillText("SHOW CAR", 0, -70);
+    g.font = `700 90px ${this.opts.fonts.arabic}, sans-serif`;
+    g.fillText("سيارة العرض", 0, 70);
+    g.restore();
+    g.beginPath();
+    g.moveTo(220, 960);
+    g.lineTo(170, 890);
+    g.lineTo(270, 890);
+    g.closePath();
+    g.fill();
+    const fpMat = new THREE.MeshStandardMaterial({ map: tex(c), emissive: 0xffffff, emissiveMap: tex(c), emissiveIntensity: 0.5, transparent: true, depthWrite: false });
+    this.glowMats.push({ m: fpMat, day: 0.5, night: 0.9 });
+    const hAt = (z: number) => R.h0 + (dh * (z - R.z0)) / L;
+    const fp = this.add(this.world, new THREE.PlaneGeometry(2.15, 4.9), fpMat, R.x, 0.03 + hAt(R.carZ), R.carZ, undefined, false);
+    fp.rotation.x = -Math.PI / 2 - slope;
+    for (const sx of [-1, 1]) {
+      const z = R.carZ + 2.55;
+      const stop = this.add(this.world, rbox(0.5, 0.12, 0.25, 0.04), mat(0xb6f23a, { roughness: 0.5 }), R.x + sx * 0.8, 0.08 + hAt(z), z);
+      stop.rotation.x = -slope;
+    }
+    // at night a spot from the stage truss picks out the car
+    const spot = new THREE.SpotLight(0xfff3e0, 160, 22, 0.32, 0.5, 1.4);
+    spot.position.set(R.x + 3, 7, R.z1 - 0.5);
+    spot.target.position.set(R.x, hAt(R.carZ), R.carZ);
+    spot.visible = false;
+    this.nightOnly.push(spot);
+    this.world.add(spot, spot.target);
+  }
 
   private buildSeats() {
     const seatGeo = rbox(0.46, 0.08, 0.44, 0.03);

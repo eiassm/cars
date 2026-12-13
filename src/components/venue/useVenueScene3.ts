@@ -10,7 +10,8 @@ function cssFont(name: string, fallback: string) {
 }
 
 /** Creates the real-yard venue (client only) and tracks loading and the picked zone. */
-export function useVenueScene3(canvasRef: RefObject<HTMLCanvasElement | null>, lang: Locale) {
+/** onGrab: called when the visitor grabs the camera (drag, pinch, wheel). */
+export function useVenueScene3(canvasRef: RefObject<HTMLCanvasElement | null>, lang: Locale, onGrab?: RefObject<(() => void) | null>) {
   const sceneRef = useRef<VenueScene3 | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [sel, setSel] = useState<string | null>(null);
@@ -27,6 +28,7 @@ export function useVenueScene3(canvasRef: RefObject<HTMLCanvasElement | null>, l
           fonts: { arabic: cssFont("--font-cairo", "Cairo"), latin: cssFont("--font-montserrat", "Montserrat") },
           onSelect: (id) => setSel(id),
           onReady: () => setStatus("ready"),
+          onInteract: () => onGrab?.current?.(),
           noIntro: new URLSearchParams(window.location.search).has("zone") || new URLSearchParams(window.location.search).has("still") || new URLSearchParams(window.location.search).has("render"),
         });
       })
@@ -39,7 +41,7 @@ export function useVenueScene3(canvasRef: RefObject<HTMLCanvasElement | null>, l
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [canvasRef, lang]);
+  }, [canvasRef, lang, onGrab]);
 
   useEffect(() => { sceneRef.current?.select(sel); }, [sel]);
 
