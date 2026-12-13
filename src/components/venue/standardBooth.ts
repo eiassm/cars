@@ -326,6 +326,7 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
   const fTex = fasciaTexture(spec, accent, Math.round((w / fasciaH) * 128));
   const fMat = new THREE.MeshStandardMaterial({ map: fTex, emissive: 0xffffff, emissiveMap: fTex, emissiveIntensity: 0.35, roughness: 0.5 });
   fMat.userData = { day: 0.35, night: 1 };
+    signMat = fMat;
   add(new THREE.PlaneGeometry(w - 0.04, fasciaH - 0.04), fMat, 0, fasciaY, -d / 2 + 0.305, false);
   // the fascia reads from behind too (perimeter booths face the wall, islands are back-to-back)
   const back = add(new THREE.PlaneGeometry(w - 0.04, fasciaH - 0.04), fMat, 0, fasciaY, -d / 2 - 0.005, false);
