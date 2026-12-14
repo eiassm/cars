@@ -64,10 +64,10 @@ export const BOOTHS: BoothDef[] = [
   b("pr04", "premium", 37.5, 30.7, 12, N, ["الجزيرة السفلى، الطرف الشرقي", "Lower island, east end"], ["زاوية على الممر الشرقي، أقرب جزيرة إلى المدخل.", "A corner on the east aisle, the island closest to the entrance."]),
   b("p11", "small", 15, 35.7, 9, S, ["الجزيرة السفلى، الطرف الغربي", "Lower island, west end"], ["جناح 9 × 5 م على الممر الجنوبي، بين المسرح والبنوك.", "A 9 × 5 m booth on the south aisle, between the stage and the banks."]),
   b("p10", "standard", 25.5, 35.7, 12, S, ["الجزيرة السفلى، الواجهة الجنوبية", "Lower island, south side"], ["يواجه الممر الجنوبي العريض أمام جمهور المسرح.", "Faces the wide south aisle in front of the stage audience."]),
-  b("pr05", "premium", 37.5, 35.7, 12, S, ["الجزيرة السفلى، الطرف الشرقي", "Lower island, east end"], ["أول جناح يراه الزائر عند الدخول، على الممر الجنوبي المؤدي إلى المسرح.", "The first booth visitors see as they come in, on the south aisle to the stage."]),
+  b("pr05", "premium", 37.5, 35.7, 12, S, ["الجزيرة السفلى، الطرف الشرقي", "Lower island, east end"], ["أول جناح يراه الزائر عند الدخول، على الممر الجنوبي المؤدي إلى المسرح. يتسع لثلاث سيارات.", "The first booth visitors see as they come in, on the south aisle to the stage. Laid out for three cars."]),
   // south bays beside the stage
   b("p12", "small", 13.7, 53.65, 9, N, ["الخليج الجنوبي الغربي", "South-west bay"], ["بجانب جمهور المسرح، على مسار الزائر نحو أكشاك البنوك.", "Beside the stage audience, on the visitor route towards the bank kiosks."]),
-  b("pr06", "premium", 39.5, 54.0, 12, N, ["الخليج الجنوبي الشرقي", "South-east bay"], ["بجانب المسرح ومقابل المدخل: يمر به كل زائر ويظهر في كل عرض.", "Beside the stage and across from the entrance: every visitor passes it, and it shows in every stage event."]),
+  b("pr06", "premium", 39.5, 54.0, 12, N, ["الخليج الجنوبي الشرقي", "South-east bay"], ["بجانب المسرح ومقابل المدخل: يمر به كل زائر ويظهر في كل عرض. يتسع لثلاث سيارات.", "Beside the stage and across from the entrance: every visitor passes it, and it shows in every stage event. Laid out for three cars."]),
 ];
 
 function b(id: string, kind: BoothKind, x: number, z: number, w: 12 | 9, rot: number, where: [string, string], why: [string, string]): BoothDef {
@@ -123,6 +123,9 @@ export const SPURS: [number, number][][] = [
   [[9, 25.7], [45.8, 25.7]],
   [[25.8, 44.2], [25.8, 48.6]],
 ];
+
+/** Premium booths laid out for three cars (no lounge): the first booth at the entrance and the one beside the stage. */
+export const THREE_CAR = new Set(["pr05", "pr06"]);
 
 // Brand: Lime marks premium, Teal every other dealer booth.
 export const KIND_COLOR: Record<BoothKind, string> = { premium: "#B6F23A", standard: "#22E0C8", small: "#22E0C8" };

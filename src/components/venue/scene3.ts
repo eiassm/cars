@@ -13,6 +13,7 @@ import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import type { Locale } from "@/lib/i18n";
 import {
   BANK_COLOR, BOOTHS, CYPRESS, RUNWAY, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
+  THREE_CAR,
 } from "@/lib/yard";
 import { buildStandardBooth, setBoothNight } from "./standardBooth";
 
@@ -710,7 +711,7 @@ export class VenueScene3 {
     // Framed booths (Dec 2026): the solid side wall goes on each booth's west end, so the east ends of the rows,
     // the premium corners, stay open to the east aisle. Local +x points west when the booth faces north.
     const westWall = (rot: number) => (Math.cos(rot * DEG) >= 0 ? "left" : "right") as "left" | "right";
-    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot) }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
+    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot), cars: THREE_CAR.has(bd.id) ? 3 : 2 }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
     // media and sponsor meet at the north-east corner: both keep their wall at the north end
     place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media", style: "portal", wallSide: "left" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
     place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor", style: "portal", wallSide: "left" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
@@ -1033,7 +1034,7 @@ export class VenueScene3 {
     });
     // gate sign, both faces
     if (this.gateGroup) {
-      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "1–7 أيار · كهربائية وهجينة"] : ["Palestine Cars Week 2027", "1–7 May · Electric & plug-in hybrid"];
+      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "2–5 حزيران · السيارات الكهربائية وحلول الشحن"] : ["Palestine Cars Week 2027", "2–5 June · Electric Vehicles & Charging Solutions"];
       const t = this.signTexture(main, sub, 2048, 256);
       const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45 });
       this.glowMats.push({ m, day: 0.45, night: 1.1 });
