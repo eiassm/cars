@@ -186,7 +186,6 @@ export class VenueScene3 {
     this.buildRunway();
     this.buildGate();
     this.buildRoute();
-    this.buildYardLights();
     this.buildSelection();
 
     this.controls = new OrbitControls(this.camera, cv);
@@ -980,38 +979,6 @@ export class VenueScene3 {
           ch.position.set(x0 + ux * d, 0.05, z0 + uz * d);
           this.routeGroup.add(ch);
         }
-      }
-    }
-  }
-
-  /** Festoon lights over the aisles for the evening. */
-  private buildYardLights() {
-    const pole = mat(0x2d3136, { roughness: 0.5, metalness: 0.6 });
-    const bulb = new THREE.MeshStandardMaterial({ color: 0xf6f1e4, emissive: 0xffd590, emissiveIntensity: 0.05, roughness: 0.3 });
-    this.glowMats.push({ m: bulb, day: 0.05, night: 3.2 });
-    const posts: [number, number][] = [[8.5, 10.6], [27, 10.6], [47, 10.6], [8.8, 25.7], [27.5, 25.7], [46.5, 25.7], [10.5, 44.2], [27, 44.2], [44, 44.2]];
-    for (const [x, z] of posts) {
-      this.add(this.world, new THREE.CylinderGeometry(0.06, 0.08, 6, 8), pole, x, 3, z);
-      const l = new THREE.PointLight(0xffd8a0, 40, 20, 1.5);
-      l.position.set(x, 5.6, z);
-      l.visible = false;
-      this.nightOnly.push(l);
-      this.world.add(l);
-    }
-    // strings between posts along each aisle
-    const bulbGeo = new THREE.SphereGeometry(0.07, 8, 6);
-    for (let r = 0; r < 3; r++) {
-      for (let p = 0; p < 2; p++) {
-        const [x0, z0] = posts[r * 3 + p], [x1, z1] = posts[r * 3 + p + 1];
-        const len = Math.hypot(x1 - x0, z1 - z0);
-        const wire: THREE.Vector3[] = [];
-        for (let t = 0; t <= len; t += 1.1) {
-          const f = t / len, sag = Math.sin(f * Math.PI) * 0.8;
-          const p = new THREE.Vector3(x0 + (x1 - x0) * f, 5.9 - sag, z0 + (z1 - z0) * f);
-          wire.push(p);
-          if (t > 0.3) this.add(this.world, bulbGeo, bulb, p.x, p.y - 0.1, p.z, undefined, false);
-        }
-        this.add(this.world, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire), 40, 0.015, 4), pole, 0, 0, 0, undefined, false);
       }
     }
   }
