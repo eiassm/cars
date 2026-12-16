@@ -1,6 +1,6 @@
 # Palestine Auto Expo 2027
 
-Website and interactive 3D floor plan for the expo at the Ramallah Sports Village parking yard, 1–7 May 2027.
+Website and interactive 3D floor plan for the expo at the Ramallah Sports Village parking yard, 2–5 June 2027.
 
 - `/ar`, `/en` — event website (Arabic is the default; `/` redirects to `/ar`)
 - `/ar/ev`, `/en/ev` — interactive 3D plan, EV & plug-in edition (three.js); `/[lang]/floor-plan` redirects here

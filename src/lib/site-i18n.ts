@@ -20,10 +20,10 @@ const ar = {
   },
   home: {
     hero: {
-      kicker: "1 – 7 أيار 2027 · القرية الرياضية، رام الله",
+      kicker: "2 – 5 حزيران 2027 · القرية الرياضية، رام الله",
       title: "السيارات الكهربائية والهجينة",
-      line: "أسبوع فلسطين للسيارات 2027 · 1–7 أيار",
-      body: "سبعة أيام في ساحة مفتوحة واحدة: ثلاثة عشر جناحاً للوكلاء بأحدث السيارات الكهربائية والهجينة القابلة للشحن، ساحة تمويل تجمع البنوك، ومسرح رئيسي بعروض وإطلاقات يومية.",
+      line: "أسبوع فلسطين للسيارات 2027 · 2–5 حزيران",
+      body: "أربعة أيام في ساحة مفتوحة واحدة: ثلاثة عشر جناحاً للوكلاء بأحدث السيارات الكهربائية والهجينة القابلة للشحن، ساحة تمويل تجمع البنوك، ومسرح رئيسي بعروض وإطلاقات يومية.",
     },
     statsLabel: "المعرض بالأرقام",
     inside: {
@@ -118,7 +118,7 @@ const ar = {
         { title: "سيارات ونقطتا شحن", body: "سيارتان في الجناحين الكبير والمتوسط وسيارة في القياسي، مع نقطتي شحن في كل جناح." },
         { title: "التمويل على بعد خطوات", body: "ساحة التمويل وسط المعرض، فيستطيع المشتري أن ينتقل من سيارتك إلى البنك في الزيارة نفسها." },
         { title: "اسمك في كل مكان", body: "على واجهة الجناح، وفي المخطط ثلاثي الأبعاد، وفي خريطة المعرض على هذا الموقع." },
-        { title: "سبعة أيام ومسرح", body: "من 1 إلى 7 أيار، مع إطلاقات وعروض يومية على المسرح الرئيسي." },
+        { title: "أربعة أيام ومسرح", body: "من 2 إلى 5 حزيران، مع إطلاقات وعروض يومية على المسرح الرئيسي." },
         { title: "هيكل مصمّم وجاهز", body: "منصة، جدار خلفي، واجهة باسمك، إضاءة، سجاد ومنصة استقبال — بحسب الفئة." },
       ],
     },
@@ -159,7 +159,7 @@ const ar = {
         { title: "على المحور الرئيسي", body: "بين الجناح المركزي والمسرح، على الطريق الذي يسلكه كل زائر." },
         { title: "بجانب اثني عشر وكيلاً", body: "المشتري يرى السيارة ثم يسأل عن التمويل في الزيارة نفسها." },
         { title: "مخصص للسيارات الكهربائية", body: "جمهور يبحث تحديداً عن السيارات الكهربائية والهجينة القابلة للشحن." },
-        { title: "سبعة أيام", body: "حضور متواصل من 1 إلى 7 أيار 2027." },
+        { title: "أربعة أيام", body: "حضور متواصل من 2 إلى 5 حزيران 2027." },
       ],
     },
     kiosk: {
@@ -174,7 +174,7 @@ const ar = {
   visit: {
     title: "زيارتك",
     hero: {
-      kicker: "1 – 7 أيار 2027",
+      kicker: "2 – 5 حزيران 2027",
       title: "خطّط لزيارتك",
       body: "موقف القرية الرياضية في رام الله يتحوّل لأسبوع كامل إلى معرض مفتوح للسيارات الكهربائية والهجينة. هذا ما تحتاج معرفته.",
     },
@@ -194,7 +194,7 @@ const ar = {
       title: "قبل أن تأتي",
       items: [
         { key: "pin", title: "المكان", body: "موقف القرية الرياضية — رام الله. المدخل الوحيد من الشارع الدائري." },
-        { key: "calendar", title: "التاريخ", body: "من السبت 1 أيار حتى الجمعة 7 أيار 2027." },
+        { key: "calendar", title: "التاريخ", body: "من الأربعاء 2 حزيران حتى السبت 5 حزيران 2027." },
         { key: "clock", title: "ساعات الافتتاح", body: "تُعلن قريباً." },
         { key: "ticket", title: "الدخول", body: "تفاصيل الدخول والتذاكر تُعلن قريباً. سجّل مسبقاً ليصلك الإعلان أولاً." },
         { key: "parking", title: "المواقف", body: "الساحة مخصصة بالكامل للمعرض، وتُعلن مواقف الزوار البديلة قريباً." },
@@ -223,7 +223,7 @@ const ar = {
   footer: {
     about: "معرض مفتوح للسيارات الكهربائية والهجينة القابلة للشحن في موقف القرية الرياضية، رام الله.",
     explore: "استكشف",
-    dates: "1 – 7 أيار 2027",
+    dates: "2 – 5 حزيران 2027",
     rights: "© 2027 أسبوع فلسطين للسيارات",
   },
 };
@@ -249,10 +249,10 @@ const en: SiteDictionary = {
   },
   home: {
     hero: {
-      kicker: "1 – 7 May 2027 · Sports Village, Ramallah",
+      kicker: "2 – 5 June 2027 · Sports Village, Ramallah",
       title: "Electric & Plug‑in Hybrid",
-      line: "Palestine Cars Week 2027 · 1–7 May",
-      body: "Seven days in one open-air yard: thirteen dealer stands with the latest electric and plug-in hybrid cars, a finance court that brings the banks together, and a main stage with launches every day.",
+      line: "Palestine Cars Week 2027 · 2–5 June",
+      body: "Four days in one open-air yard: thirteen dealer stands with the latest electric and plug-in hybrid cars, a finance court that brings the banks together, and a main stage with launches every day.",
     },
     statsLabel: "The expo in numbers",
     inside: {
@@ -347,7 +347,7 @@ const en: SiteDictionary = {
         { title: "Cars and two chargers", body: "Two cars on Large and Medium stands, one on Standard, and two charging posts on every stand." },
         { title: "Finance a few steps away", body: "The finance court sits in the middle of the expo, so a buyer can go from your car to a bank in the same visit." },
         { title: "Your name everywhere", body: "On your pavilion fascia, in the 3D floor plan and on the expo map on this site." },
-        { title: "Seven days and a stage", body: "From 1 to 7 May, with launches and shows on the main stage every day." },
+        { title: "Four days and a stage", body: "From 2 to 5 June, with launches and shows on the main stage every day." },
         { title: "A designed, ready shell", body: "Platform, back wall, fascia with your name, lighting, carpet and an info stand — by tier." },
       ],
     },
@@ -388,7 +388,7 @@ const en: SiteDictionary = {
         { title: "On the main axis", body: "Between the centre pavilion and the stage, on the path every visitor takes." },
         { title: "Next to thirteen dealer stands", body: "Buyers see the car, then ask about finance in the same visit." },
         { title: "An EV audience", body: "Visitors who came specifically for electric and plug-in hybrid cars." },
-        { title: "Seven days", body: "A continuous presence from 1 to 7 May 2027." },
+        { title: "Four days", body: "A continuous presence from 2 to 5 June 2027." },
       ],
     },
     kiosk: {
@@ -403,7 +403,7 @@ const en: SiteDictionary = {
   visit: {
     title: "Visit",
     hero: {
-      kicker: "1 – 7 May 2027",
+      kicker: "2 – 5 June 2027",
       title: "Plan your visit",
       body: "For a full week, the Sports Village parking yard in Ramallah becomes an open-air expo for electric and plug-in hybrid cars. Here's what you need to know.",
     },
@@ -423,7 +423,7 @@ const en: SiteDictionary = {
       title: "Before you come",
       items: [
         { key: "pin", title: "Place", body: "Sports Village parking yard — Ramallah. The only entrance is from the loop road." },
-        { key: "calendar", title: "Dates", body: "Saturday 1 May to Friday 7 May 2027." },
+        { key: "calendar", title: "Dates", body: "Wednesday 2 June to Saturday 5 June 2027." },
         { key: "clock", title: "Opening hours", body: "To be announced." },
         { key: "ticket", title: "Entry", body: "Entry and ticket details will be announced soon. Register in advance to hear first." },
         { key: "parking", title: "Parking", body: "The yard is used entirely for the expo; alternative visitor parking will be announced." },
@@ -452,7 +452,7 @@ const en: SiteDictionary = {
   footer: {
     about: "An open-air expo for electric and plug-in hybrid cars at the Sports Village parking yard, Ramallah.",
     explore: "Explore",
-    dates: "1 – 7 May 2027",
+    dates: "2 – 5 June 2027",
     rights: "© 2027 Palestine Cars Week",
   },
 };

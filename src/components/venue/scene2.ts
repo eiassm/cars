@@ -917,7 +917,7 @@ export class VenueScene2 {
     const ar = this.opts.locale === "ar";
     const title = ar ? "السيارات الكهربائية والهجينة" : "Electric & Plug-in Hybrid";
     g.fillStyle = "#ffffff"; this.fitText(g, title, 800, 110, 1050); g.fillText(title, 620, 250);
-    g.fillStyle = "#22E0C8"; this.fitText(g, "PALESTINE CARS WEEK 2027 · 1–7 MAY", 700, 46, 1000); g.fillText("PALESTINE CARS WEEK 2027 · 1–7 MAY", 620, 380);
+    g.fillStyle = "#22E0C8"; this.fitText(g, "PALESTINE CARS WEEK 2027 · 2–5 JUNE", 700, 46, 1000); g.fillText("PALESTINE CARS WEEK 2027 · 2–5 JUNE", 620, 380);
     return tex(c);
   }
 
@@ -1319,7 +1319,7 @@ export class VenueScene2 {
       this.add(g, new THREE.PlaneGeometry(p.w, 0.47), m, 0, 2.7, p.d / 2 + 0.185, zone.id).castShadow = false;
     }
     if (this.gateGroup) {
-      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "Electric & Plug-in Hybrid · 1–7 May 2027"] : ["Palestine Cars Week 2027", "السيارات الكهربائية والهجينة · 1–7 أيار"];
+      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "Electric & Plug-in Hybrid · 2–5 June 2027"] : ["Palestine Cars Week 2027", "السيارات الكهربائية والهجينة · 2–5 حزيران"];
       const t = this.signTexture(main, sub, 2048, 160);
       const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.4 });
       this.glowMats.push({ m, day: 0.4, night: 1 });
