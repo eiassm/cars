@@ -9,9 +9,8 @@ import { PageHero, SectionHead, TierCards } from "@/components/site/Sections";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getDictionary, hasLocale } from "@/lib/i18n";
-import { BOOTHS, TIER_ORDER, TIER_SPEC } from "@/lib/site";
+import { BOOTHS, TIER_COLOR, TIER_ORDER, TIER_SPEC } from "@/lib/site";
 import { getSite } from "@/lib/site-i18n";
-import { TIER_COLOR } from "@/lib/venue";
 
 const BENEFIT_ICONS = [Route, BatteryCharging, Landmark, BadgeCheck, CalendarDays, MapPinned];
 
@@ -36,12 +35,10 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
       case "size": return spec.size;
       case "area": return `${spec.area} m²`;
       case "wall": return `${spec.wall} m`;
-      case "platform": return `${Math.round(spec.platform * 100)} cm`;
       case "finish": return b.compare.finish[tier];
-      case "cars": return String(spec.cars);
+      case "cars": return spec.cars;
       case "charging": return spec.chargers[lang];
       case "spots": return `${spots.length} · ${spots.map((x) => x.tag).join(", ")}`;
-      case "price": return s.tiers.price;
     }
   };
 
@@ -51,7 +48,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
       <main id="main">
         <PageHero kicker={b.hero.kicker} title={b.hero.title} body={b.hero.body}>
           <a href="#enquiry" className="btn btn-primary">{s.cta.enquire}</a>
-          <Link href={`/${lang}/ev?zone=p1`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.plan3d}</Link>
+          <Link href={`/${lang}/ev?zone=pr05`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.plan3d}</Link>
         </PageHero>
 
         <section className="section container">
@@ -75,7 +72,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
             <SectionHead kicker={s.home.tiers.kicker} title={s.home.tiers.title} body={s.home.tiers.body} />
             <TierCards lang={lang} s={s} link />
             <figure className="shot">
-              <Image src="/images/shot-booth.webp" alt="" fill sizes="(max-width: 900px) 100vw, 1200px" />
+              <Image src="/images/v17-booths-row.webp" alt="" fill sizes="(max-width: 900px) 100vw, 1200px" />
             </figure>
           </div>
         </section>
@@ -94,7 +91,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
                 {(Object.keys(R) as (keyof typeof R)[]).map((key) => (
                   <tr key={key}>
                     <th scope="row">{R[key]}</th>
-                    {TIER_ORDER.map((tier) => <td key={tier} dir={["size", "area", "wall", "platform", "cars"].includes(key) ? "ltr" : undefined}>{cell(tier, key)}</td>)}
+                    {TIER_ORDER.map((tier) => <td key={tier} dir={["size", "area", "wall", "cars"].includes(key) ? "ltr" : undefined}>{cell(tier, key)}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -105,11 +102,11 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
         <section className="section section--band" id="map">
           <div className="container">
             <SectionHead kicker={b.list.kicker} title={b.list.title} body={b.list.body} />
-            <FloorMap lang={lang} s={s.map} tiers={s.tiers} filters={["all", "premium", "golden", "regular"]} />
+            <FloorMap lang={lang} s={s.map} tiers={s.tiers} filters={["all", "premium", "standard", "small"]} />
             <div className="table-wrap">
               <table className="booth-list">
                 <thead>
-                  <tr>{(["tag", "tier", "size", "where", "status"] as const).map((k) => <th key={k} scope="col">{b.list.cols[k]}</th>)}<th scope="col"><span className="sr-only">3D</span></th></tr>
+                  <tr>{(["tag", "tier", "size", "cars", "where", "status"] as const).map((k) => <th key={k} scope="col">{b.list.cols[k]}</th>)}<th scope="col"><span className="sr-only">3D</span></th></tr>
                 </thead>
                 <tbody>
                   {BOOTHS.map((x) => (
@@ -117,6 +114,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
                       <th scope="row" dir="ltr">{x.tag}</th>
                       <td><span className="pill" style={{ ["--c" as string]: TIER_COLOR[x.tier] }}>{s.tiers[x.tier].name}</span></td>
                       <td dir="ltr">{x.w} × {x.d} m</td>
+                      <td dir="ltr">{x.cars}</td>
                       <td>{x.where[lang]}</td>
                       <td className="fmap__free">{s.map.available}</td>
                       <td><Link href={`/${lang}/ev?zone=${x.id}`} className="icon-link" aria-label={`${s.cta.viewIn3d} ${x.tag}`}><Rotate3d size={16} aria-hidden="true" /></Link></td>

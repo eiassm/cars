@@ -5,10 +5,13 @@
 
 export const GOLD = "#A8883A";
 
-/** 1 May 2027 00:00 and 8 May 2027 00:00, Palestine summer time (UTC+3). */
-export const EXPO_OPENS = Date.parse("2027-05-01T00:00:00+03:00");
-export const EXPO_CLOSES = Date.parse("2027-05-08T00:00:00+03:00");
-export const EXPO_DAYS = 7;
+/** 2 June 2027 00:00 and 6 June 2027 00:00, Palestine summer time (UTC+3). */
+export const EXPO_OPENS = Date.parse("2027-06-02T00:00:00+03:00");
+export const EXPO_CLOSES = Date.parse("2027-06-06T00:00:00+03:00");
+export const EXPO_DAYS = 4;
+/** Day of the month the expo opens (2 June) and its weekday index (Wednesday = 3). */
+export const EXPO_FIRST_DATE = 2;
+export const EXPO_FIRST_WEEKDAY = 3;
 
 export type Bilingual = { ar: string; en: string };
 

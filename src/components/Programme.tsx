@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { MicVocal } from "lucide-react";
-import { EXPO_CLOSES, EXPO_DAYS, EXPO_OPENS } from "@/lib/expo";
+import { EXPO_CLOSES, EXPO_DAYS, EXPO_FIRST_DATE, EXPO_FIRST_WEEKDAY, EXPO_OPENS } from "@/lib/expo";
 import type { Dictionary } from "@/lib/i18n";
 
-/** 1 May 2027 is a Saturday (weekday index 6). */
-const FIRST_WEEKDAY = 6;
+const FIRST_WEEKDAY = EXPO_FIRST_WEEKDAY;
 
 export function Programme({ t }: { t: Dictionary }) {
   const [day, setDay] = useState(0);
@@ -43,14 +42,14 @@ export function Programme({ t }: { t: Dictionary }) {
             onClick={() => setDay(i)}
           >
             <span className="day-tab__wd">{weekday(i)}</span>
-            <span className="day-tab__date">{i + 1} {t.month}</span>
+            <span className="day-tab__date">{EXPO_FIRST_DATE + i} {t.month}</span>
           </button>
         ))}
       </div>
       <div role="tabpanel" id="day-panel" aria-labelledby={`day-tab-${day}`} className="day-panel">
         <div className="day-panel__head">
           <h3>{p.dayTitles[day]}</h3>
-          <span>{weekday(day)} {day + 1} {t.month} 2027</span>
+          <span>{weekday(day)} {EXPO_FIRST_DATE + day} {t.month} 2027</span>
         </div>
         {slots.map((title, i) => (
           <div key={i} className="slot">

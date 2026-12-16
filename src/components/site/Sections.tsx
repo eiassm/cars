@@ -4,8 +4,7 @@ import { BatteryCharging, Car, Check, Footprints, Rotate3d } from "lucide-react"
 import { Rings } from "./ExpoMark";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { SiteDictionary } from "@/lib/site-i18n";
-import { BOOTHS, STATS, TIER_ORDER, TIER_SPEC } from "@/lib/site";
-import { TIER_COLOR } from "@/lib/venue";
+import { BOOTHS, STATS, TIER_COLOR, TIER_ORDER, TIER_SPEC } from "@/lib/site";
 
 export function SectionHead({ kicker, title, body, center }: { kicker: string; title: string; body?: string; center?: boolean }) {
   return (
@@ -75,7 +74,6 @@ export function TierCards({ lang, s, link }: { lang: Locale; s: SiteDictionary; 
             </ul>
             <div className="tier__foot">
               <span className="tier__tags" dir="ltr">{spots.map((b) => b.tag).join(" · ")}</span>
-              <span className="tier__price">{s.tiers.price}</span>
             </div>
             {link && <Link href={`/${lang}/booths#enquiry`} className="tier__link">{s.cta.book}</Link>}
           </article>

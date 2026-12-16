@@ -141,20 +141,23 @@ export const KIND_LABEL: Record<BoothKind, Bilingual> = {
 
 const KIND_NOTE: Record<BoothKind, Bilingual> = {
   premium: {
-    ar: "جناح 12 × 5 م (60 م²)، 4 مواقف × 3 م: سيارتان، مكتب استقبال، ركن جلوس وشاحنان. في طرف الصف، مفتوح على ممرين.",
-    en: "12 × 5 m (60 m²), 4 car slots × 3 m: two cars, a reception counter, a lounge and two chargers. At the end of a row, open to two aisles.",
+    ar: "جناح 12 × 5 م (60 م²) في طرف الصف، مفتوح على ممرين: سيارتان مع مكتب استقبال وركن جلوس وشاحنين، أو ثلاث سيارات وثلاثة شواحن في PR05 وPR06.",
+    en: "12 × 5 m (60 m²) at the end of a row, open to two aisles: two cars with a reception counter, a lounge and two chargers, or three cars and three chargers in PR05 and PR06.",
   },
   standard: {
     ar: "جناح 12 × 5 م (60 م²)، 4 مواقف × 3 م: سيارتان، مكتب استقبال، ركن جلوس وشاحنان.",
     en: "12 × 5 m (60 m²), 4 car slots × 3 m: two cars, a reception counter, a lounge and two chargers.",
   },
   small: {
-    ar: "جناح 9 × 5 م (45 م²)، 3 مواقف × 3 م: سيارة واحدة، مكتب استقبال، ركن جلوس وشاحنان.",
-    en: "9 × 5 m (45 m²), 3 car slots × 3 m: one car, a reception counter, a lounge and two chargers.",
+    ar: "جناح 9 × 5 م (45 م²)، 3 مواقف × 3 م: سيارة واحدة، مكتب استقبال، ركن جلوس وشاحن واحد.",
+    en: "9 × 5 m (45 m²), 3 car slots × 3 m: one car, a reception counter, a lounge and one charger.",
   },
 };
 
-export const CHARGERS = BOOTHS.length * 2;
+/** Cars on display in a booth: one per car bay (9 m booths have one, three-car premium booths three). */
+export const carsIn = (b: Pick<BoothDef, "id" | "kind">) => (b.kind === "small" ? 1 : THREE_CAR.has(b.id) ? 3 : 2);
+/** One wall charger per car bay. */
+export const CHARGERS = BOOTHS.reduce((a, x) => a + carsIn(x), 0);
 export const BOOTH_AREA = BOOTHS.reduce((a, x) => a + x.w * x.d, 0);
 export const YARD_AREA = (() => {
   let a = 0;

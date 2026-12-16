@@ -1,51 +1,40 @@
-// Facts for the public site, derived from the venue model so the site and the 3D plan never disagree.
-import type { Tier } from "./expo";
-import { CARS_PER_TIER, CHARGERS_V2, PLACES, SEATS_V2, STAND_HEIGHT, TIERS, YARD_AREA } from "./venue";
+// Facts for the public site, taken from the yard model (floor plan v17) so the site and the 3D plan never disagree.
+import { EXPO_DAYS } from "./expo";
+import { BOOTHS as YARD_BOOTHS, CHARGERS, KIOSKS, SEATS, STAND_HEIGHT, THREE_CAR, YARD_AREA, carsIn, type BoothKind } from "./yard";
 
 type L = { ar: string; en: string };
 
+/** The site calls booth kinds "tiers": premium corners, 12 m booths and 9 m booths. */
+export type SiteTier = BoothKind;
+
 export const STATS = {
-  days: 7,
-  pavilions: Object.keys(TIERS).length,
-  banks: 6,
-  chargers: CHARGERS_V2,
-  seats: SEATS_V2.length,
+  days: EXPO_DAYS,
+  pavilions: YARD_BOOTHS.length,
+  banks: KIOSKS.length,
+  chargers: CHARGERS,
+  seats: SEATS.length,
   area: YARD_AREA,
 };
 
-/** Where each pavilion sits on the visitor loop. */
-const WHERE: Record<string, L> = {
-  p1: { ar: "وسط الساحة على المحور الرئيسي، مقابل المدخل", en: "Centre of the yard on the main axis, facing the gate" },
-  p2: { ar: "بجانب البوابة مباشرة، عند الدخول والخروج", en: "Right beside the gate, on the way in and out" },
-  p3: { ar: "الممر الشمالي، أقرب جناح إلى المدخل", en: "North aisle, the closest to the gate" },
-  p4: { ar: "الممر الشمالي، على الطريق إلى ساحة الطعام", en: "North aisle, on the way to the food court" },
-  p5: { ar: "الممر الشمالي، على الطريق إلى ساحة الطعام", en: "North aisle, on the way to the food court" },
-  p6: { ar: "الممر الشمالي، بجانب ساحة الطعام", en: "North aisle, beside the food court" },
-  p7: { ar: "الجزيرة الوسطى، يواجه الممر الشمالي", en: "Central island, facing the north aisle" },
-  p8: { ar: "الجزيرة الوسطى، يواجه الممر الجنوبي", en: "Central island, facing the south aisle" },
-  p9: { ar: "الممر الجنوبي، قرب المسرح والخدمات", en: "South aisle, near the stage and services" },
-  p10: { ar: "الممر الجنوبي، قرب المسرح", en: "South aisle, near the stage" },
-  p11: { ar: "الممر الجنوبي", en: "South aisle" },
-  p12: { ar: "الممر الجنوبي", en: "South aisle" },
-  p13: { ar: "الممر الجنوبي، آخر محطة قبل الخروج", en: "South aisle, the last stop before the exit" },
+export type BoothInfo = { id: string; tag: string; tier: SiteTier; w: number; d: number; area: number; cars: number; where: L };
+
+export const BOOTHS: BoothInfo[] = YARD_BOOTHS.map((b) => ({
+  id: b.id, tag: b.code, tier: b.kind, w: b.w, d: b.d, area: b.w * b.d, cars: carsIn(b), where: b.where,
+}));
+
+export const TIER_ORDER: SiteTier[] = ["premium", "standard", "small"];
+
+/** Site colours per tier: Lime for premium, Teal for 12 m booths, Mist for 9 m booths. */
+export const TIER_COLOR: Record<SiteTier, string> = { premium: "#B6F23A", standard: "#22E0C8", small: "#9DC9CF" };
+
+const one = (ar: string, en: string): L => ({ ar, en });
+
+/** Built spec per tier, as modelled in the 3D plan. Every booth is 5 m deep with a 3.5 m frame. */
+export const TIER_SPEC: Record<SiteTier, { size: string; area: number; wall: number; cars: string; chargers: L }> = {
+  premium: { size: "12 × 5 m", area: 60, wall: STAND_HEIGHT, cars: "2–3", chargers: one("شاحن لكل سيارة (2–3)", "One charger per car (2–3)") },
+  standard: { size: "12 × 5 m", area: 60, wall: STAND_HEIGHT, cars: "2", chargers: one("شاحنان", "2 chargers") },
+  small: { size: "9 × 5 m", area: 45, wall: STAND_HEIGHT, cars: "1", chargers: one("شاحن واحد", "1 charger") },
 };
 
-export type BoothInfo = { id: string; tag: string; tier: Tier; w: number; d: number; area: number; where: L };
-
-export const BOOTHS: BoothInfo[] = Object.keys(TIERS).map((id) => {
-  const p = PLACES[id];
-  const n = id.slice(1).padStart(2, "0");
-  return { id, tag: `P${n}`, tier: TIERS[id], w: p.w, d: p.d, area: Math.round(p.w * p.d), where: WHERE[id] };
-}).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
-
-export const TIER_ORDER: Tier[] = ["premium", "golden", "regular"];
-
-/** Built spec per tier, as modelled in the 3D plan. Every stand is 5 m deep and 3.5 m high. */
-const SIZE: Record<Tier, { w: number; d: number }> = { premium: { w: 10, d: 5 }, golden: { w: 8, d: 5 }, regular: { w: 6, d: 5 } };
-const TWO_POSTS = { ar: "نقطتا شحن", en: "2 charging posts" };
-
-export const TIER_SPEC: Record<Tier, { size: string; area: number; wall: number; platform: number; cars: number; chargers: L }> = {
-  premium: { size: "10 × 5 m", area: SIZE.premium.w * SIZE.premium.d, wall: STAND_HEIGHT, platform: 0.22, cars: CARS_PER_TIER.premium, chargers: TWO_POSTS },
-  golden: { size: "8 × 5 m", area: SIZE.golden.w * SIZE.golden.d, wall: STAND_HEIGHT, platform: 0.18, cars: CARS_PER_TIER.golden, chargers: TWO_POSTS },
-  regular: { size: "6 × 5 m", area: SIZE.regular.w * SIZE.regular.d, wall: STAND_HEIGHT, platform: 0.15, cars: CARS_PER_TIER.regular, chargers: TWO_POSTS },
-};
+/** Premium booths laid out for three cars, as tags (PR05, PR06). */
+export const THREE_CAR_TAGS = YARD_BOOTHS.filter((b) => THREE_CAR.has(b.id)).map((b) => b.code);

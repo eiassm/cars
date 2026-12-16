@@ -168,8 +168,9 @@ function totemTexture(spec: BoothSpec, accent: string) {
   g.font = `600 26px ${LAT}`;
   g.fillStyle = "#9aa4ad";
   if (spec.kind !== "media") {
-    g.fillText(`${spec.width / 3} car slots`, 128, 565);
-    g.fillText("2 chargers", 128, 605);
+    const cars = spec.width <= 9 ? 1 : spec.cars === 3 ? 3 : 2;
+    g.fillText(cars === 1 ? "1 car" : `${cars} cars`, 128, 565);
+    g.fillText(cars === 1 ? "1 charger" : `${cars} chargers`, 128, 605);
   }
   g.fillStyle = accent;
   g.fillRect(40, 960, 176, 8);

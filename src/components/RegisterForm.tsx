@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, CircleCheck, Info } from "lucide-react";
-import { EXPO_DAYS } from "@/lib/expo";
+import { EXPO_DAYS, EXPO_FIRST_DATE, EXPO_FIRST_WEEKDAY } from "@/lib/expo";
 import type { Dictionary } from "@/lib/i18n";
 
-const FIRST_WEEKDAY = 6;
+const FIRST_WEEKDAY = EXPO_FIRST_WEEKDAY;
 const EMPTY = { name: "", phone: "", day: "any", count: "1" };
 
 /**
@@ -68,7 +68,7 @@ export function RegisterForm({ t }: { t: Dictionary }) {
         <select value={form.day} onChange={set("day")}>
           <option value="any">{r.anyDay}</option>
           {Array.from({ length: EXPO_DAYS }, (_, i) => (
-            <option key={i} value={String(i)}>{t.weekdays[(FIRST_WEEKDAY + i) % 7]} {i + 1} {t.month}</option>
+            <option key={i} value={String(i)}>{t.weekdays[(FIRST_WEEKDAY + i) % 7]} {EXPO_FIRST_DATE + i} {t.month}</option>
           ))}
         </select>
       </label>

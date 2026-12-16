@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, CircleCheck, Info } from "lucide-react";
-import type { Tier } from "@/lib/expo";
+import type { SiteTier } from "@/lib/site";
 import type { SiteDictionary } from "@/lib/site-i18n";
 
 type Kind = "booth" | "bank";
@@ -12,7 +12,7 @@ const EMPTY = { company: "", contact: "", phone: "", email: "", interest: "any",
  * Exhibitor / bank enquiry. There is no backend yet (the database comes in a later stage),
  * so a valid submission only shows the confirmation state on this device.
  */
-export function EnquiryForm({ s, kind, dir, initialTier }: { s: SiteDictionary["enquiry"]; kind: Kind; dir: "rtl" | "ltr"; initialTier?: Tier }) {
+export function EnquiryForm({ s, kind, dir, initialTier }: { s: SiteDictionary["enquiry"]; kind: Kind; dir: "rtl" | "ltr"; initialTier?: SiteTier }) {
   const [form, setForm] = useState({ ...EMPTY, interest: kind === "bank" ? "bank" : initialTier ?? "any" });
   const [error, setError] = useState<"company" | "contact" | "phone" | null>(null);
   const [done, setDone] = useState(false);
@@ -50,7 +50,7 @@ export function EnquiryForm({ s, kind, dir, initialTier }: { s: SiteDictionary["
         {s.interest}
         <select value={form.interest} onChange={set("interest")}>
           {kind === "bank" ? <option value="bank">{s.bank}</option> : (
-            (["premium", "golden", "regular", "any"] as const).map((k) => <option key={k} value={k}>{s.booths[k]}</option>)
+            (["premium", "standard", "small", "any"] as const).map((k) => <option key={k} value={k}>{s.booths[k]}</option>)
           )}
         </select>
       </label>
