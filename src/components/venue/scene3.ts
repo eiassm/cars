@@ -13,6 +13,7 @@ import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import type { Locale } from "@/lib/i18n";
 import {
   BANK_COLOR, BOOTHS, CYPRESS, RUNWAY, GATE, GATE_EDGE, GREEN, KIOSKS, MEDIA, PAVEMENT_HALF, ROAD, ROAD_HALF, ROUTE, SEATS, SPONSOR, SPURS, STAGE, YARD, YARD_ZONES,
+  THREE_CAR,
 } from "@/lib/yard";
 import { buildStandardBooth, setBoothNight } from "./standardBooth";
 
@@ -185,7 +186,6 @@ export class VenueScene3 {
     this.buildRunway();
     this.buildGate();
     this.buildRoute();
-    this.buildYardLights();
     this.buildSelection();
 
     this.controls = new OrbitControls(this.camera, cv);
@@ -710,7 +710,7 @@ export class VenueScene3 {
     // Framed booths (Dec 2026): the solid side wall goes on each booth's west end, so the east ends of the rows,
     // the premium corners, stay open to the east aisle. Local +x points west when the booth faces north.
     const westWall = (rot: number) => (Math.cos(rot * DEG) >= 0 ? "left" : "right") as "left" | "right";
-    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot) }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
+    for (const bd of BOOTHS) place(bd.id, buildStandardBooth({ code: bd.code, width: bd.w, kind: bd.kind, style: "portal", wallSide: westWall(bd.rot), cars: THREE_CAR.has(bd.id) ? 3 : 2 }), bd.x, bd.z, bd.rot, bd.w, bd.d, "booth");
     // media and sponsor meet at the north-east corner: both keep their wall at the north end
     place("media", buildStandardBooth({ code: "MEDIA", width: 12, kind: "media", style: "portal", wallSide: "left" }), MEDIA.x, MEDIA.z, MEDIA.rot, 12, 5, "booth");
     place("sponsor", buildStandardBooth({ code: "SPONSOR", width: 12, kind: "sponsor", style: "portal", wallSide: "left" }), SPONSOR.x, SPONSOR.z, SPONSOR.rot, 12, 5, "booth");
@@ -983,38 +983,6 @@ export class VenueScene3 {
     }
   }
 
-  /** Festoon lights over the aisles for the evening. */
-  private buildYardLights() {
-    const pole = mat(0x2d3136, { roughness: 0.5, metalness: 0.6 });
-    const bulb = new THREE.MeshStandardMaterial({ color: 0xf6f1e4, emissive: 0xffd590, emissiveIntensity: 0.05, roughness: 0.3 });
-    this.glowMats.push({ m: bulb, day: 0.05, night: 3.2 });
-    const posts: [number, number][] = [[8.5, 10.6], [27, 10.6], [47, 10.6], [8.8, 25.7], [27.5, 25.7], [46.5, 25.7], [10.5, 44.2], [27, 44.2], [44, 44.2]];
-    for (const [x, z] of posts) {
-      this.add(this.world, new THREE.CylinderGeometry(0.06, 0.08, 6, 8), pole, x, 3, z);
-      const l = new THREE.PointLight(0xffd8a0, 40, 20, 1.5);
-      l.position.set(x, 5.6, z);
-      l.visible = false;
-      this.nightOnly.push(l);
-      this.world.add(l);
-    }
-    // strings between posts along each aisle
-    const bulbGeo = new THREE.SphereGeometry(0.07, 8, 6);
-    for (let r = 0; r < 3; r++) {
-      for (let p = 0; p < 2; p++) {
-        const [x0, z0] = posts[r * 3 + p], [x1, z1] = posts[r * 3 + p + 1];
-        const len = Math.hypot(x1 - x0, z1 - z0);
-        const wire: THREE.Vector3[] = [];
-        for (let t = 0; t <= len; t += 1.1) {
-          const f = t / len, sag = Math.sin(f * Math.PI) * 0.8;
-          const p = new THREE.Vector3(x0 + (x1 - x0) * f, 5.9 - sag, z0 + (z1 - z0) * f);
-          wire.push(p);
-          if (t > 0.3) this.add(this.world, bulbGeo, bulb, p.x, p.y - 0.1, p.z, undefined, false);
-        }
-        this.add(this.world, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire), 40, 0.015, 4), pole, 0, 0, 0, undefined, false);
-      }
-    }
-  }
-
   // ------------------------------------------------------------------ signs, pins, selection
   private buildSigns() {
     const l = this.opts.locale;
@@ -1033,7 +1001,7 @@ export class VenueScene3 {
     });
     // gate sign, both faces
     if (this.gateGroup) {
-      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "1–7 أيار · كهربائية وهجينة"] : ["Palestine Cars Week 2027", "1–7 May · Electric & plug-in hybrid"];
+      const [main, sub] = l === "ar" ? ["أسبوع فلسطين للسيارات 2027", "2–5 حزيران · السيارات الكهربائية وحلول الشحن"] : ["Palestine Cars Week 2027", "2–5 June · Electric Vehicles & Charging Solutions"];
       const t = this.signTexture(main, sub, 2048, 256);
       const m = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45 });
       this.glowMats.push({ m, day: 0.45, night: 1.1 });

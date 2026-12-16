@@ -36,6 +36,8 @@ export interface BoothSpec {
   style?: "halfroof" | "portal";
   /** portal: which end carries the solid side wall, seen from the aisle. Default "right". */
   wallSide?: "left" | "right";
+  /** 12 m booths only: 3 car bays instead of 2 (the lounge slot becomes a bay). */
+  cars?: 2 | 3;
 }
 
 const rbox = (w: number, h: number, d: number, r = 0.04) =>
@@ -337,8 +339,14 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
 
   // 3. brand panel behind the car bays, lit by three spots on arms from the fascia
   const carSlots = Array.from({ length: slots - 2 }, (_, i) => i + 1);
-  const panelW = carSlots.length * BOOTH.slot - 0.6;
-  const panelX = (slotX(carSlots[0]) + slotX(carSlots[carSlots.length - 1])) / 2;
+  // three-car layout: the bays share everything from the reception slot to the far end (clear of a side wall)
+  const three = spec.cars === 3 && slots === 4 && spec.kind !== "media";
+  const wallOnRight = portal && spec.wallSide !== "left";
+  const bayA = -w / 2 + BOOTH.slot, bayB = w / 2 - (wallOnRight ? 0.55 : 0.15);
+  const bayStep = (bayB - bayA) / 3;
+  const bayXs = three ? [0, 1, 2].map((i) => bayA + bayStep * (i + 0.5)) : carSlots.map(slotX);
+  const panelW = three ? bayB - bayA - 0.6 : carSlots.length * BOOTH.slot - 0.6;
+  const panelX = three ? (bayA + bayB) / 2 : (slotX(carSlots[0]) + slotX(carSlots[carSlots.length - 1])) / 2;
   const panelH = 1.45;
   const pTex = brandPanelTexture(spec, accent, panelW / panelH);
   const pMat = new THREE.MeshStandardMaterial({ map: pTex, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.25, roughness: 0.35 });
@@ -431,13 +439,15 @@ export function buildStandardBooth(spec: BoothSpec): THREE.Group {
     add(rbox(0.3, 0.3, 0.55, 0.04), tripod, mx, f + 1.55, 1.35);
     charger(slotX(0) + 1.2);
     charger(slotX(slots - 1) + 0.6);
-  } else carSlots.forEach((s, k) => {
-    const bay = add(new THREE.PlaneGeometry(2.4, 4.5), new THREE.MeshBasicMaterial({ map: bayTexture(k + 1, accent), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.85 }), slotX(s), f + 0.012, 0.18, false);
+  } else bayXs.forEach((bx, k) => {
+    const bay = add(new THREE.PlaneGeometry(2.4, 4.5), new THREE.MeshBasicMaterial({ map: bayTexture(k + 1, accent), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.85 }), bx, f + 0.012, 0.18, false);
     bay.rotation.x = -Math.PI / 2;
     bay.receiveShadow = false;
-    charger(slotX(s) - 1.2);
+    charger(bx - (three ? bayStep / 2 - 0.02 : 1.2));
   });
   if (carSlots.length < 2 && spec.kind !== "media") charger(slotX(slots - 1) + 0.6); // 9 m booth: second charger in the lounge slot
+
+  if (three) return root; // no lounge: its slot is the third car bay
 
   // 6. lounge slot: two armchairs, a low table, a plant
   const wallRight = portal && spec.wallSide !== "left";
