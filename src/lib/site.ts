@@ -1,11 +1,11 @@
 // Facts for the public site, derived from the venue model so the site and the 3D plan never disagree.
-import type { Tier } from "./expo";
+import { EXPO_DAYS, type Tier } from "./expo";
 import { CARS_PER_TIER, CHARGERS_V2, PLACES, SEATS_V2, STAND_HEIGHT, TIERS, YARD_AREA } from "./venue";
 
 type L = { ar: string; en: string };
 
 export const STATS = {
-  days: 7,
+  days: EXPO_DAYS,
   pavilions: Object.keys(TIERS).length,
   banks: 6,
   chargers: CHARGERS_V2,
