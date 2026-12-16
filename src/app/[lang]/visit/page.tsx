@@ -12,7 +12,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getSite } from "@/lib/site-i18n";
 
-const SHOTS: Record<string, string> = { food: "/images/shot-food.webp", wc: "/images/shot-wc.webp", stage: "/images/shot-stage.webp", charge: "/images/shot-charge.webp" };
+const SHOTS: Record<string, string> = { stage: "/images/v17-stage-ramp.webp", charge: "/images/v17-chargers.webp", banks: "/images/v17-kiosks.webp", media: "/images/v17-media.webp" };
 const MAPS = "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D9%82%D8%B1%D9%8A%D8%A9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9+%D8%B1%D8%A7%D9%85+%D8%A7%D9%84%D9%84%D9%87";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/visit">): Promise<Metadata> {

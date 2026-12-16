@@ -54,7 +54,7 @@ export default async function Banks({ params }: PageProps<"/[lang]/banks">) {
 
         <section className="section section--band">
           <div className="container kiosk">
-            <figure className="kiosk__img"><Image src="/images/shot-banks.webp" alt="" fill sizes="(max-width: 900px) 100vw, 640px" /></figure>
+            <figure className="kiosk__img"><Image src="/images/v17-kiosks.webp" alt="" fill sizes="(max-width: 900px) 100vw, 640px" /></figure>
             <div>
               <SectionHead kicker={k.kiosk.kicker} title={k.kiosk.title} body={k.kiosk.layout} />
               <ul className="checks">

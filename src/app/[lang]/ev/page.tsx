@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/ev">): Pro
   return { title: `${e.title} · ${e.edition}`, description: e.place };
 }
 
-/** Interactive 3D plan, EV & plug-in edition. Stands alone from the website. */
+/** Interactive 3D plan. Stands alone from the website. */
 export default async function EvPage({ params }: PageProps<"/[lang]/ev">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();

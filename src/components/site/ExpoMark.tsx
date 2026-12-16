@@ -36,12 +36,12 @@ export function ExpoLogo({ lang, className }: { lang: "ar" | "en"; className?: s
         {lang === "ar" ? (
           <>
             <span className="expo-logo__main">أسبوع فلسطين للسيارات <b dir="ltr">2027</b></span>
-            <span className="expo-logo__sub">السيارات الكهربائية والهجينة</span>
+            <span className="expo-logo__sub">السيارات الكهربائية وحلول الشحن</span>
           </>
         ) : (
           <>
             <span className="expo-logo__main">PALESTINE CARS WEEK <b>2027</b></span>
-            <span className="expo-logo__sub">Electric &amp; Plug-in Hybrid</span>
+            <span className="expo-logo__sub">Electric Vehicles &amp; Charging Solutions</span>
           </>
         )}
       </span>

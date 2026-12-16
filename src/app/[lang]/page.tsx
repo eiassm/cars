@@ -15,10 +15,10 @@ import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getSite } from "@/lib/site-i18n";
 
 const CARD_IMAGES: Record<string, string> = {
-  booths: "/images/shot-booth-card.webp",
-  banks: "/images/shot-banks.webp",
-  stage: "/images/shot-stage.webp",
-  food: "/images/shot-food.webp",
+  booths: "/images/v17-booth-premium.webp",
+  banks: "/images/v17-kiosks.webp",
+  stage: "/images/v17-stage-ramp.webp",
+  media: "/images/v17-media.webp",
 };
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -29,7 +29,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const h = s.home;
   const Forward = t.dir === "rtl" ? ArrowLeft : ArrowRight;
   const base = `/${lang}`;
-  const hrefOf = (k: string) => (k === "program" ? `${base}#program` : `${base}/${k}`);
+  const hrefOf = (k: string) => (k === "program" ? `${base}#program` : k === "plan3d" ? `${base}/ev?zone=media` : `${base}/${k}`);
 
   return (
     <>
@@ -73,8 +73,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <SectionHead kicker={h.map.kicker} title={h.map.title} body={h.map.body} />
             <FloorMap lang={lang} s={s.map} tiers={s.tiers} />
             <Link href={`${base}/ev`} className="render-pair" aria-label={s.cta.plan3d}>
-              <span className="render-pair__img"><Image src="/images/venue-day.webp" alt="" fill sizes="(max-width: 700px) 100vw, 600px" /></span>
-              <span className="render-pair__img"><Image src="/images/venue-night.webp" alt="" fill sizes="(max-width: 700px) 100vw, 600px" /></span>
+              <span className="render-pair__img"><Image src="/images/v17-aerial-day.webp" alt="" fill sizes="(max-width: 700px) 100vw, 600px" /></span>
+              <span className="render-pair__img"><Image src="/images/v17-aerial-night.webp" alt="" fill sizes="(max-width: 700px) 100vw, 600px" /></span>
               <span className="render-pair__label"><Rotate3d size={18} aria-hidden="true" />{h.map.render}<Forward size={16} aria-hidden="true" /></span>
             </Link>
           </div>
