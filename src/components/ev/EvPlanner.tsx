@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Footprints, Globe, LocateFixed, MapPin, MessageCircle, Minus, Moon, Pause, Play, PlugZap, Plus, RotateCcw, RotateCw, Search, Sun, X, Zap } from "lucide-react";
+import { ChevronDown, Gift, ChevronLeft, ChevronRight, Footprints, Globe, LocateFixed, MapPin, MessageCircle, Minus, Moon, Pause, Play, PlugZap, Plus, RotateCcw, RotateCw, Search, Sun, X, Zap } from "lucide-react";
 import { type Zone, type ZoneGroup } from "@/lib/expo";
 import { BANK_COLOR, CHARGERS, KIND_COLOR, KIND_LABEL, SEATS, YARD_AREA, YARD_ZONES } from "@/lib/yard";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -20,7 +20,9 @@ const ZONE_MAP: Record<string, Zone> = Object.fromEntries(ZONES.map((z) => [z.id
 
 const EV_SWATCH = (z: Zone) => z.swatch;
 
-export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
+/** mode "public": the visitor 3D tour (no booth sizes, register link). mode "dealer": the full plan for the dealer kit. */
+export function EvPlanner({ lang, t, mode = "public" }: { lang: Locale; t: Dictionary; mode?: "public" | "dealer" }) {
+  const dealer = mode === "dealer";
   const e = t.ev, v = t.venue;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const grabRef = useRef<(() => void) | null>(null);
@@ -185,10 +187,13 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
 
   const stats = [
     { value: String(CHARGERS), label: e.stats.chargers, icon: <PlugZap size={16} aria-hidden="true" /> },
-    { value: String(ZONES.filter((z) => z.group === "booth").length), label: e.stats.booths },
+    ...(dealer ? [{ value: String(ZONES.filter((z) => z.group === "booth").length), label: e.stats.booths }] : []),
     { value: String(SEATS.length), label: e.stats.seats },
-    { value: `≈ ${YARD_AREA.toLocaleString("en-US")} m²`, label: e.stats.area },
+    ...(dealer ? [{ value: `≈ ${YARD_AREA.toLocaleString("en-US")} m²`, label: e.stats.area }] : []),
   ];
+  // The public tour shows where things are, not booth sizes (those live in the dealer kit).
+  const sub = (zz: (typeof ZONES)[number]) => (dealer ? zz.sub[lang] : zz.sub[lang].split(" · ").filter((part) => !/×|م²|m²/.test(part)).join(" · "));
+  const note = (zz: (typeof ZONES)[number]) => (dealer ? zz.note[lang] : zz.group === "booth" ? e.boothPublic : zz.group === "bank" ? e.bankPublic : zz.note[lang]);
 
   return (
     <div className={`ev${menuOpen ? " ev--menu" : ""}`}>
@@ -212,7 +217,7 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
             <button type="button" aria-pressed={!night} aria-label={v.day} onClick={() => toggleNight(false)}><Sun size={16} aria-hidden="true" /></button>
             <button type="button" aria-pressed={night} aria-label={v.night} onClick={() => toggleNight(true)}><Moon size={16} aria-hidden="true" /></button>
           </div>
-          <Link href={`/${other}/ev`} className="ev-pill" hrefLang={other} lang={other} aria-label={t.switchLang}>
+          <Link href={`/${other}/${dealer ? "dealer-kit/3d" : "ev"}`} className="ev-pill" hrefLang={other} lang={other} aria-label={t.switchLang}>
             <Globe size={15} aria-hidden="true" />{t.switchLangShort}
           </Link>
         </div>
@@ -221,8 +226,8 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
       <div className="ev__legend" aria-hidden="true">
         <span><i className="ev-dot ev-dot--teal" />{e.legendChargers}</span>
         <span><i className="ev-dot ev-dot--lime" />{e.legendPath}</span>
-        {(["premium", "standard", "small"] as const).map((k) => (
-          <span key={k}><i className="ev-dot" style={{ background: KIND_COLOR[k] }} />{KIND_LABEL[k][lang]}</span>
+        {(dealer ? (["premium", "standard", "small"] as const) : (["premium", "standard"] as const)).map((k) => (
+          <span key={k}><i className="ev-dot" style={{ background: KIND_COLOR[k] }} />{dealer ? KIND_LABEL[k][lang] : KIND_LABEL[k][lang].split(" · ")[0]}</span>
         ))}
         <span><i className="ev-dot" style={{ background: BANK_COLOR }} />{e.legendBanks}</span>
       </div>
@@ -280,12 +285,17 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
           <span className="ev-tag" dir="ltr" style={{ background: EV_SWATCH(z) }}>{z.tag}</span>
           <div className="ev-mini__text">
             <strong>{z.name[lang]}</strong>
-            <small>{z.sub[lang]}</small>
+            <small>{sub(z)}</small>
           </div>
           <button type="button" className="ev-icon" aria-label={v.clear} onClick={() => setSel(null)}><X size={16} aria-hidden="true" /></button>
-          {(z.group === "booth" || z.group === "bank") && (
-            <Link className="ev-contact ev-mini__cta" href={`/${lang}/${z.group === "bank" ? "banks" : "booths"}?booth=${z.tag}#enquiry`}>
+          {dealer && (z.group === "booth" || z.group === "bank") && (
+            <Link className="ev-contact ev-mini__cta" href={`/${lang}/dealer-kit${z.group === "bank" ? "/banks" : ""}?booth=${z.tag}#enquiry`}>
               <MessageCircle size={15} aria-hidden="true" />{z.group === "bank" ? e.contactBank : e.contactBooth}
+            </Link>
+          )}
+          {!dealer && (
+            <Link className="ev-contact ev-mini__cta" href={`/${lang}/register`}>
+              <Gift size={15} aria-hidden="true" />{e.register}
             </Link>
           )}
         </div>
@@ -319,20 +329,27 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
               <button type="button" className="ev-icon" aria-label={v.clear} onClick={() => setSel(null)}><X size={16} aria-hidden="true" /></button>
             </div>
             <h2>{z.name[lang]}</h2>
-            <span className="ev-sel__sub">{z.sub[lang]}</span>
-            <div className="ev-sel__pills">
-              <span dir="ltr">{z.w} × {z.d} m</span>
-              <span dir="ltr">{area(z.w, z.d)}</span>
-              {z.kind && <span style={{ color: KIND_COLOR[z.kind] }}>{z.kind === "premium" ? "★ " : ""}{KIND_LABEL[z.kind][lang].split(" · ")[0]}</span>}
-              {z.group === "booth" && <span className="ev-sel__charge"><Zap size={12} aria-hidden="true" />AC × 2</span>}
-            </div>
-            <p>{z.note[lang]}</p>
+            <span className="ev-sel__sub">{sub(z)}</span>
+            {dealer && (
+              <div className="ev-sel__pills">
+                <span dir="ltr">{z.w} × {z.d} m</span>
+                <span dir="ltr">{area(z.w, z.d)}</span>
+                {z.kind && <span style={{ color: KIND_COLOR[z.kind] }}>{z.kind === "premium" ? "★ " : ""}{KIND_LABEL[z.kind][lang].split(" · ")[0]}</span>}
+                {z.group === "booth" && <span className="ev-sel__charge"><Zap size={12} aria-hidden="true" />AC × 2</span>}
+              </div>
+            )}
+            <p>{note(z)}</p>
             {z.group === "booth" && <p className="ev-sel__ev"><PlugZap size={14} aria-hidden="true" />{e.boothChargers}</p>}
             <div className="ev-sel__actions">
               <button type="button" className="ev-fly" onClick={() => sceneRef.current?.select(z.id)}><LocateFixed size={15} aria-hidden="true" />{e.flyTo}</button>
-              {(z.group === "booth" || z.group === "bank") && (
-                <Link className="ev-contact" href={`/${lang}/${z.group === "bank" ? "banks" : "booths"}?booth=${z.tag}#enquiry`}>
+              {dealer && (z.group === "booth" || z.group === "bank") && (
+                <Link className="ev-contact" href={`/${lang}/dealer-kit${z.group === "bank" ? "/banks" : ""}?booth=${z.tag}#enquiry`}>
                   <MessageCircle size={15} aria-hidden="true" />{z.group === "bank" ? e.contactBank : e.contactBooth}
+                </Link>
+              )}
+              {!dealer && (
+                <Link className="ev-contact" href={`/${lang}/register`}>
+                  <Gift size={15} aria-hidden="true" />{e.register}
                 </Link>
               )}
             </div>
@@ -359,9 +376,9 @@ export function EvPlanner({ lang, t }: { lang: Locale; t: Dictionary }) {
                 <span className="ev-tag" dir="ltr" style={{ background: EV_SWATCH(zz) }}>{zz.tag}</span>
                 <span className="ev-list__name">
                   <strong>{zz.name[lang]}</strong>
-                  <small>{zz.sub[lang]}</small>
+                  <small>{sub(zz)}</small>
                 </span>
-                <span className="ev-list__area" dir="ltr">{area(zz.w, zz.d)}</span>
+                {dealer && <span className="ev-list__area" dir="ltr">{area(zz.w, zz.d)}</span>}
               </button>
             </li>
           ))}

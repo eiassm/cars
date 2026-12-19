@@ -159,7 +159,7 @@ export function FloorMap({
               {sellable(z) && (<><dt>{s.status}</dt><dd className="fmap__free">{s.available}</dd></>)}
             </dl>
             {!sellable(z) && <p>{z.note[lang]}</p>}
-            <Link href={`/${lang}/ev?zone=${z.id}`} className="btn btn-primary btn-sm"><Rotate3d size={16} aria-hidden="true" />{s.open3d}</Link>
+            <Link href={`/${lang}/dealer-kit/3d?zone=${z.id}`} className="btn btn-primary btn-sm"><Rotate3d size={16} aria-hidden="true" />{s.open3d}</Link>
           </div>
         ) : (
           <p className="fmap__hint">{s.pick}</p>

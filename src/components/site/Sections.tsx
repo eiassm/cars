@@ -75,7 +75,7 @@ export function TierCards({ lang, s, link }: { lang: Locale; s: SiteDictionary; 
             <div className="tier__foot">
               <span className="tier__tags" dir="ltr">{spots.map((b) => b.tag).join(" · ")}</span>
             </div>
-            {link && <Link href={`/${lang}/booths#enquiry`} className="tier__link">{s.cta.book}</Link>}
+            {link && <Link href={`/${lang}/dealer-kit#enquiry`} className="tier__link">{s.cta.book}</Link>}
           </article>
         );
       })}

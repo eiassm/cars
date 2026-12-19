@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Done Media//Palestine Cars Week 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:palcars-2027@palcars.ps
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270602
+DTEND;VALUE=DATE:20270606
+SUMMARY:Palestine Cars Week 2027 · أسبوع فلسطين للسيارات
+DESCRIPTION:Electric and plug-in hybrid cars and charging solutions. Register free and enter the gift draw: https://palcars.ps
+LOCATION:Sports Village parking yard\, Ramallah
+URL:https://palcars.ps
+END:VEVENT
+END:VCALENDAR

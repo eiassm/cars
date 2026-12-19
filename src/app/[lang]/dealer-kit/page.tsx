@@ -10,18 +10,19 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { BOOTHS, TIER_COLOR, TIER_ORDER, TIER_SPEC } from "@/lib/site";
+import { getPub } from "@/lib/pub";
 import { getSite } from "@/lib/site-i18n";
 
 const BENEFIT_ICONS = [Route, BatteryCharging, Landmark, BadgeCheck, CalendarDays, MapPinned];
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/booths">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/dealer-kit">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const s = getSite(lang);
-  return { title: s.booths.title, description: s.booths.hero.body };
+  return { title: `${s.booths.title} · Dealer kit`, description: s.booths.hero.body, robots: { index: false, follow: false } };
 }
 
-export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
+export default async function Booths({ params }: PageProps<"/[lang]/dealer-kit">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
@@ -44,11 +45,11 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
 
   return (
     <>
-      <SiteHeader lang={lang} t={t} s={s} page="booths" />
+      <SiteHeader lang={lang} t={t} p={getPub(lang)} page="other" path="/dealer-kit" />
       <main id="main">
         <PageHero kicker={b.hero.kicker} title={b.hero.title} body={b.hero.body}>
           <a href="#enquiry" className="btn btn-primary">{s.cta.enquire}</a>
-          <Link href={`/${lang}/ev?zone=pr05`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.plan3d}</Link>
+          <Link href={`/${lang}/dealer-kit/3d?zone=pr05`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.plan3d}</Link>
         </PageHero>
 
         <section className="section container">
@@ -117,7 +118,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
                       <td dir="ltr">{x.cars}</td>
                       <td>{x.where[lang]}</td>
                       <td className="fmap__free">{s.map.available}</td>
-                      <td><Link href={`/${lang}/ev?zone=${x.id}`} className="icon-link" aria-label={`${s.cta.viewIn3d} ${x.tag}`}><Rotate3d size={16} aria-hidden="true" /></Link></td>
+                      <td><Link href={`/${lang}/dealer-kit/3d?zone=${x.id}`} className="icon-link" aria-label={`${s.cta.viewIn3d} ${x.tag}`}><Rotate3d size={16} aria-hidden="true" /></Link></td>
                     </tr>
                   ))}
                 </tbody>
@@ -142,7 +143,7 @@ export default async function Booths({ params }: PageProps<"/[lang]/booths">) {
           </div>
         </section>
       </main>
-      <SiteFooter lang={lang} s={s} />
+      <SiteFooter lang={lang} p={getPub(lang)} />
     </>
   );
 }
