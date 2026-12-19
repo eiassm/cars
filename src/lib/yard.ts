@@ -179,7 +179,7 @@ export const YARD_ZONES: Zone[] = [
   ...KIOSKS.map((k): Zone => ({
     id: k.id, group: "bank", tag: k.code, x: 0, y: 0, w: k.deep, d: k.along, swatch: BANK_COLOR,
     name: { ar: `كشك بنكي ${k.code}`, en: `Bank kiosk ${k.code}` },
-    sub: { ar: "تمويل السيارات الكهربائية · الجدار الغربي", en: "EV finance · West wall" },
+    sub: { ar: "تمويل السيارات الكهربائية والهجينة · الجدار الغربي", en: "Electric & plug-in finance · West wall" },
     note: {
       ar: `كشك ${k.deep} × ${k.along} م على الجدار الغربي، يمر به كل زائر بعد المسرح: مكتب، مقعدان وشاشة لعروض التمويل.`,
       en: `A ${k.deep} × ${k.along} m kiosk on the west wall that every visitor passes after the stage: a desk, two seats and a screen for finance offers.`,

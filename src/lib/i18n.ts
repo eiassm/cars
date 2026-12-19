@@ -19,7 +19,7 @@ const ar = {
   hero: {
     eyebrow: "2 – 5 حزيران 2027 · القرية الرياضية · رام الله",
     title: "أربعة أيام. ثمانية عشر جناحاً. ساحة واحدة.",
-    sub: "معرض مفتوح للسيارات الكهربائية وحلول الشحن، من 2 إلى 5 حزيران 2027 في موقف القرية الرياضية، رام الله: 18 جناحاً للوكلاء، 9 أكشاك بنكية، ومسرح بعروض يومية وسيارة عرض على منصة وسط الجمهور.",
+    sub: "معرض مفتوح للسيارات الكهربائية والهجينة القابلة للشحن وحلول الشحن، من 2 إلى 5 حزيران 2027 في موقف القرية الرياضية، رام الله: 18 جناحاً للوكلاء، 9 أكشاك بنكية، ومسرح بعروض يومية وسيارة عرض على منصة وسط الجمهور.",
   },
   countdown: {
     before: "حتى الافتتاح",
@@ -128,7 +128,7 @@ const ar = {
         { id: "gate", title: "الدخول", text: "فتحة واحدة بعرض 10 م في الجدار الشرقي، من الشارع الشرقي. التذاكر داخل البوابة، ومن هنا يبدأ مسار الزائر باتجاه واحد." },
         { id: "pr05", title: "أول جناح يراه الزائر", text: "PR05 في مواجهة الداخل مباشرة، على الممر الجنوبي المؤدي إلى المسرح. أحد ستة أجنحة مميّزة في أطراف الصفوف." },
         { id: "stage", title: "المسرح الرئيسي", text: "في الممر الجنوبي بواجهته نحو الشمال، أمام 126 مقعداً. سيارة العرض على منصة مائلة في وسط الجمهور ترتفع حتى مستوى المسرح، وبجانبه جناحا PR06 وP12." },
-        { id: "b1", title: "أكشاك البنوك", text: "تسعة أكشاك بنكية على الجدار الغربي، يمر بها كل زائر بعد المسرح: عروض تمويل السيارات الكهربائية." },
+        { id: "b1", title: "أكشاك البنوك", text: "تسعة أكشاك بنكية على الجدار الغربي، يمر بها كل زائر بعد المسرح: عروض تمويل السيارات الكهربائية والهجينة القابلة للشحن." },
         { id: "p03", title: "الممر الشمالي", text: "أربعة أجنحة 12 × 5 م على الجدار الشمالي، والجزيرة العليا بأجنحتها الستة في مواجهتها." },
         { id: "media", title: "الإعلام والراعي", text: "استوديو الإعلام في الزاوية الشمالية الشرقية، متصل بجناح الراعي الرئيسي على الجدار المائل." },
         { id: "pr02", title: "الزوايا المميّزة", text: "الطرف الشرقي لكل صف جناح مميّز مفتوح على ممرين ويُرى من المدخل: PR01 إلى PR06." },
@@ -184,7 +184,7 @@ const en: Dictionary = {
   hero: {
     eyebrow: "2 – 5 June 2027 · Sports Village · Ramallah",
     title: "Four days. Eighteen booths. One yard.",
-    sub: "An open-air expo for electric vehicles and charging solutions, 2–5 June 2027 at the Sports Village parking yard, Ramallah: 18 dealer booths, 9 bank kiosks and a stage with daily shows and a show car on a ramp in the middle of the audience.",
+    sub: "An open-air expo for electric and plug-in hybrid cars and charging solutions, 2–5 June 2027 at the Sports Village parking yard, Ramallah: 18 dealer booths, 9 bank kiosks and a stage with daily shows and a show car on a ramp in the middle of the audience.",
   },
   countdown: {
     before: "Until opening",
@@ -293,7 +293,7 @@ const en: Dictionary = {
         { id: "gate", title: "Arrive", text: "One 10 m opening in the east wall, from the east road. Tickets just inside; from here the route runs one way around the yard." },
         { id: "pr05", title: "The first booth you see", text: "PR05 faces you as you walk in, on the south aisle to the stage. One of six premium booths at the ends of the rows." },
         { id: "stage", title: "Main stage", text: "In the south driveway, facing north, in front of 126 seats. The show car stands on a raised ramp in the middle of the audience, rising to stage level, with PR06 and P12 on either side." },
-        { id: "b1", title: "Bank kiosks", text: "Nine bank kiosks along the west wall that every visitor passes after the stage: EV finance offers." },
+        { id: "b1", title: "Bank kiosks", text: "Nine bank kiosks along the west wall that every visitor passes after the stage: finance offers on electric and plug-in hybrid cars." },
         { id: "p03", title: "North aisle", text: "Four 12 × 5 m booths along the north wall, with the six booths of the upper island facing them." },
         { id: "media", title: "Media & sponsor", text: "The media studio in the north-east corner, joined to the main sponsor's booth on the sloped wall." },
         { id: "pr02", title: "Premium corners", text: "The east end of every row is a premium booth, open to two aisles and seen from the entrance: PR01 to PR06." },
