@@ -9,18 +9,19 @@ import { PageHero, SectionHead } from "@/components/site/Sections";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getDictionary, hasLocale } from "@/lib/i18n";
+import { getPub } from "@/lib/pub";
 import { getSite } from "@/lib/site-i18n";
 
 const ICONS = [Waypoints, Store, Zap, CalendarDays];
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/banks">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/dealer-kit/banks">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const s = getSite(lang);
-  return { title: s.banks.title, description: s.banks.hero.body };
+  return { title: `${s.banks.title} · Dealer kit`, description: s.banks.hero.body, robots: { index: false, follow: false } };
 }
 
-export default async function Banks({ params }: PageProps<"/[lang]/banks">) {
+export default async function Banks({ params }: PageProps<"/[lang]/dealer-kit/banks">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
@@ -29,11 +30,11 @@ export default async function Banks({ params }: PageProps<"/[lang]/banks">) {
 
   return (
     <>
-      <SiteHeader lang={lang} t={t} s={s} page="banks" />
+      <SiteHeader lang={lang} t={t} p={getPub(lang)} page="other" path="/dealer-kit/dealer-kit/banks" />
       <main id="main">
         <PageHero kicker={k.hero.kicker} title={k.hero.title} body={k.hero.body}>
           <a href="#enquiry" className="btn btn-primary">{s.cta.enquire}</a>
-          <Link href={`/${lang}/ev?zone=b2`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.viewIn3d}</Link>
+          <Link href={`/${lang}/dealer-kit/3d?zone=b2`} className="btn btn-ghost"><Rotate3d size={18} aria-hidden="true" />{s.cta.viewIn3d}</Link>
         </PageHero>
 
         <section className="section container">
@@ -76,7 +77,7 @@ export default async function Banks({ params }: PageProps<"/[lang]/banks">) {
           </div>
         </section>
       </main>
-      <SiteFooter lang={lang} s={s} />
+      <SiteFooter lang={lang} p={getPub(lang)} />
     </>
   );
 }

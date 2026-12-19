@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
+import { Attribution } from "@/components/pub/Attribution";
 import { getDictionary, hasLocale, LOCALES } from "@/lib/i18n";
 import "../globals.css";
 
@@ -40,7 +42,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
   return (
     <html lang={lang} dir={t.dir} className={`${cairo.variable} ${montserrat.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Attribution />
+        <Analytics />
+      </body>
     </html>
   );
 }
