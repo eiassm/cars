@@ -334,3 +334,60 @@ td[dir="ltr"] { text-align: start; unicode-bidi: plaintext; }
 .site-footer__links a { color: #dbe7ea; font-weight: 600; }
 .site-footer__base { margin-top: 40px; padding-block: 20px; border-top: 1px solid var(--line-2); color: var(--faint); }
 @media (max-width: 700px) { .site-footer__grid { grid-template-columns: 1fr; } }
+
+/* ---------- UX polish (mobile fit, touch targets) ---------- */
+.site-header__brand { min-width: 0; flex: 0 1 auto; }
+.expo-logo__text { min-width: 0; overflow: hidden; }
+.expo-logo__main, .expo-logo__sub { overflow: hidden; text-overflow: ellipsis; }
+.lang-link, .menu-btn { flex: none; }
+.lang-link { min-height: 44px; padding-inline: 6px; }
+.stat dd { white-space: nowrap; font-size: clamp(24px, 2.1vw, 30px); }
+.journey__link { padding-block: 8px; margin-top: 2px; }
+.site-footer__links { gap: 0; }
+.site-footer__links strong { margin-bottom: 6px; }
+.site-footer__links a { display: inline-flex; align-items: center; min-height: 40px; }
+.icon-link { width: 40px; height: 40px; }
+.fmap__close { width: 40px; height: 40px; }
+.booth-list td:nth-child(3) { white-space: nowrap; }
+@media (pointer: coarse), (max-width: 700px) {
+  .fmap__chips button { height: 44px; }
+}
+@media (max-width: 640px) {
+  .booth-list th:nth-child(5), .booth-list td:nth-child(5), .booth-list th:nth-child(6), .booth-list td:nth-child(6) { display: none; }
+  .compare th, .compare td, .booth-list th, .booth-list td { padding: 12px 12px; }
+  .compare tbody th, .compare thead th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: #071c24; }
+  .compare td { min-width: 132px; }
+}
+@media (max-width: 560px) {
+  .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .day-tab { min-width: 0; padding: 10px 4px; }
+  .day-tab__wd { font-size: 12px; }
+  .hero h1 { font-size: clamp(34px, 10vw, 42px); }
+  .hero__body { padding-block: 44px 40px; }
+  .countdown__cell { min-width: 64px; }
+}
+@media (max-width: 420px) {
+  .lang-link svg { display: none; }
+  .expo-logo__sub { font-size: 10px; }
+  .site-header__row { gap: 8px; }
+}
+@media (max-width: 640px) {
+  .booth-list th, .booth-list td { padding: 12px 8px; vertical-align: middle; }
+  .booth-list th:first-child, .booth-list td:first-child { padding-inline-start: 14px; }
+  .booth-list .pill { padding: 2px 8px; font-size: 11.5px; }
+}
+@media (max-width: 700px) {
+  .hero__rings { width: 110vw; inset-inline-end: -62%; top: 0; transform: translateY(-18%); opacity: 0.28; }
+  .hero__line { font-size: 14px; letter-spacing: 0.05em; }
+}
+@media (max-width: 700px) { .hero__rings .rings__bolt { display: none; } }
+.journey__link { min-height: 44px; padding-block: 0; }
+.site-header__brand { min-height: 44px; align-items: center; }
+.hero h1 { font-size: clamp(40px, 5.2vw, 74px); max-width: 860px; }
+@media (max-width: 1000px) and (min-width: 701px) {
+  .hero__rings { inset-inline-end: -42%; opacity: 0.45; }
+  .hero__rings .rings__bolt { display: none; }
+}
+@media (max-width: 1000px) { .hero { min-height: 0; } .hero__body { padding-block: 64px 88px; } }
+@media (max-width: 560px) { .hero__body { padding-block: 44px 40px; } }
+@media (max-width: 560px) { .hero h1 { font-size: clamp(32px, 9.4vw, 40px); } }

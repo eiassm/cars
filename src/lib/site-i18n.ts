@@ -24,7 +24,7 @@ const ar = {
       kicker: "2 – 5 حزيران 2027 · القرية الرياضية، رام الله",
       title: "السيارات الكهربائية وحلول الشحن",
       line: "أسبوع فلسطين للسيارات 2027 · 2–5 حزيران",
-      body: "أربعة أيام في ساحة مفتوحة واحدة: ثمانية عشر جناحاً للوكلاء بأحدث السيارات الكهربائية، تسعة أكشاك بنكية لتمويلها، ومسرح رئيسي تقف سيارة العرض أمامه على منصة مرتفعة وسط الجمهور.",
+      body: "أربعة أيام في ساحة مفتوحة واحدة: ثمانية عشر جناحاً للوكلاء بأحدث السيارات الكهربائية والهجينة القابلة للشحن، تسعة أكشاك بنكية لتمويلها، ومسرح رئيسي تقف سيارة العرض أمامه على منصة مرتفعة وسط الجمهور.",
     },
     statsLabel: "المعرض بالأرقام",
     inside: {
@@ -33,7 +33,7 @@ const ar = {
       body: "صُمّمت الساحة حول مسار زائر واحد باتجاه واحد من البوابة وإليها، فيمرّ كل زائر أمام كل جناح وكل كشك بنكي.",
       cards: [
         { key: "booths", title: "18 جناحاً للوكلاء", body: "أجنحة بإطار داكن وواجهة مضيئة تحمل اسم الوكيل: ست زوايا مميّزة 12 × 5 م، وتسعة أجنحة 12 × 5 م، وثلاثة 9 × 5 م، مع شاحن خلف كل سيارة.", href: "booths" },
-        { key: "banks", title: "أكشاك التمويل", body: "تسعة أكشاك بنكية على الجدار الغربي، يمرّ بها كل زائر بعد المسرح مباشرة، لعروض تمويل السيارات الكهربائية.", href: "banks" },
+        { key: "banks", title: "أكشاك التمويل", body: "تسعة أكشاك بنكية على الجدار الغربي، يمرّ بها كل زائر بعد المسرح مباشرة، لعروض تمويل السيارات الكهربائية والهجينة القابلة للشحن.", href: "banks" },
         { key: "stage", title: "المسرح والمنصة", body: "مسرح 12 × 5 م بشاشة LED أمام 126 مقعداً، وسيارة العرض على منصة مائلة (رمبة) في وسط الجمهور ترتفع حتى مستوى المسرح.", href: "program" },
         { key: "media", title: "الإعلام والراعي", body: "استوديو إعلامي 12 × 5 م للمقابلات والبث المباشر على الجدار الشرقي، متصل بجناح الراعي الرئيسي على الجدار المائل.", href: "plan3d" },
       ],
@@ -158,7 +158,7 @@ const ar = {
       items: [
         { title: "على مسار الزائر", body: "بعد المسرح وقبل الممر الشمالي، على الطريق الذي يسلكه كل زائر." },
         { title: "بجانب ثمانية عشر وكيلاً", body: "المشتري يرى السيارة ثم يسأل عن التمويل في الزيارة نفسها." },
-        { title: "جمهور السيارات الكهربائية", body: "زوار جاؤوا تحديداً من أجل السيارات الكهربائية وحلول الشحن." },
+        { title: "جمهور السيارات الكهربائية والهجينة", body: "زوار جاؤوا تحديداً من أجل السيارات الكهربائية والهجينة القابلة للشحن وحلول الشحن." },
         { title: "أربعة أيام", body: "حضور متواصل من 2 إلى 5 حزيران 2027." },
       ],
     },
@@ -176,7 +176,7 @@ const ar = {
     hero: {
       kicker: "2 – 5 حزيران 2027",
       title: "خطّط لزيارتك",
-      body: "لأربعة أيام، يتحوّل موقف القرية الرياضية في رام الله إلى معرض مفتوح للسيارات الكهربائية وحلول الشحن. هذا ما تحتاج معرفته.",
+      body: "لأربعة أيام، يتحوّل موقف القرية الرياضية في رام الله إلى معرض مفتوح للسيارات الكهربائية والهجينة القابلة للشحن وحلول الشحن. هذا ما تحتاج معرفته.",
     },
     journey: { kicker: "مسار الزائر", title: "ثماني محطات، مسار واحد" },
     services: {
@@ -185,7 +185,7 @@ const ar = {
       items: [
         { key: "stage", title: "المسرح والمنصة", body: "126 مقعداً في كتلتين أمام المسرح، وسيارة العرض على منصة مرتفعة بينهما." },
         { key: "charge", title: "الشحن", body: "شاحن على الجدار خلف كل سيارة معروضة، لترى الشحن على أرض الواقع." },
-        { key: "banks", title: "تمويل السيارات", body: "تسعة أكشاك بنكية على الجدار الغربي لعروض تمويل السيارات الكهربائية." },
+        { key: "banks", title: "تمويل السيارات", body: "تسعة أكشاك بنكية على الجدار الغربي لعروض تمويل السيارات الكهربائية والهجينة القابلة للشحن." },
         { key: "media", title: "الإعلام", body: "استوديو للمقابلات والبث المباشر على الجدار الشرقي." },
       ],
     },
@@ -221,7 +221,7 @@ const ar = {
     again: "إرسال رسالة أخرى",
   },
   footer: {
-    about: "معرض مفتوح للسيارات الكهربائية وحلول الشحن في موقف القرية الرياضية، رام الله.",
+    about: "معرض مفتوح للسيارات الكهربائية والهجينة القابلة للشحن وحلول الشحن في موقف القرية الرياضية، رام الله.",
     explore: "استكشف",
     dates: "2 – 5 حزيران 2027",
     rights: "© 2027 أسبوع فلسطين للسيارات",
@@ -252,7 +252,7 @@ const en: SiteDictionary = {
       kicker: "2 – 5 June 2027 · Sports Village, Ramallah",
       title: "Electric Vehicles & Charging Solutions",
       line: "Palestine Cars Week 2027 · 2–5 June",
-      body: "Four days in one open-air yard: eighteen dealer booths with the latest electric vehicles, nine bank kiosks to finance them, and a main stage with the show car on a raised ramp in the middle of the audience.",
+      body: "Four days in one open-air yard: eighteen dealer booths with the latest electric and plug-in hybrid cars, nine bank kiosks to finance them, and a main stage with the show car on a raised ramp in the middle of the audience.",
     },
     statsLabel: "The expo in numbers",
     inside: {
@@ -261,7 +261,7 @@ const en: SiteDictionary = {
       body: "The yard is planned around a single one-way visitor route from the gate and back, so every visitor passes every booth and every bank kiosk.",
       cards: [
         { key: "booths", title: "18 dealer booths", body: "Dark-framed booths with a lit name beam: six premium corners and nine booths at 12 × 5 m, and three at 9 × 5 m, with a charger behind every car.", href: "booths" },
-        { key: "banks", title: "Bank kiosks", body: "Nine bank kiosks on the west wall, passed by every visitor straight after the stage, for EV finance offers.", href: "banks" },
+        { key: "banks", title: "Bank kiosks", body: "Nine bank kiosks on the west wall, passed by every visitor straight after the stage, for finance offers on electric and plug-in hybrid cars.", href: "banks" },
         { key: "stage", title: "Stage and show-car ramp", body: "A 12 × 5 m stage with an LED wall in front of 126 seats, and the show car on a ramp in the middle of the audience, rising to stage level.", href: "program" },
         { key: "media", title: "Media and sponsor", body: "A 12 × 5 m media studio for interviews and live streams on the east wall, joined to the main sponsor's booth on the sloped wall.", href: "plan3d" },
       ],
@@ -386,7 +386,7 @@ const en: SiteDictionary = {
       items: [
         { title: "On the visitor route", body: "After the stage and before the north aisle, on the path every visitor takes." },
         { title: "Next to eighteen dealers", body: "Buyers see the car, then ask about finance in the same visit." },
-        { title: "An EV audience", body: "Visitors who came specifically for electric vehicles and charging." },
+        { title: "An electric and plug-in audience", body: "Visitors who came specifically for electric and plug-in hybrid cars and charging." },
         { title: "Four days", body: "A continuous presence from 2 to 5 June 2027." },
       ],
     },
@@ -404,7 +404,7 @@ const en: SiteDictionary = {
     hero: {
       kicker: "2 – 5 June 2027",
       title: "Plan your visit",
-      body: "For four days, the Sports Village parking yard in Ramallah becomes an open-air expo for electric vehicles and charging solutions. Here's what you need to know.",
+      body: "For four days, the Sports Village parking yard in Ramallah becomes an open-air expo for electric and plug-in hybrid cars and charging solutions. Here's what you need to know.",
     },
     journey: { kicker: "Visitor route", title: "Eight stops, one route" },
     services: {
@@ -413,7 +413,7 @@ const en: SiteDictionary = {
       items: [
         { key: "stage", title: "Stage and ramp", body: "126 seats in two blocks in front of the stage, with the show car on a raised ramp between them." },
         { key: "charge", title: "Charging", body: "A wall charger behind every car on display, so you can see charging for real." },
-        { key: "banks", title: "Car finance", body: "Nine bank kiosks on the west wall with EV finance offers." },
+        { key: "banks", title: "Car finance", body: "Nine bank kiosks on the west wall with finance offers on electric and plug-in hybrid cars." },
         { key: "media", title: "Media", body: "A studio for interviews and live streams on the east wall." },
       ],
     },
@@ -449,7 +449,7 @@ const en: SiteDictionary = {
     again: "Send another message",
   },
   footer: {
-    about: "An open-air expo for electric vehicles and charging solutions at the Sports Village parking yard, Ramallah.",
+    about: "An open-air expo for electric and plug-in hybrid cars and charging solutions at the Sports Village parking yard, Ramallah.",
     explore: "Explore",
     dates: "2 – 5 June 2027",
     rights: "© 2027 Palestine Cars Week",
