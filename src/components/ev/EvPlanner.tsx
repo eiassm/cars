@@ -280,7 +280,7 @@ export function EvPlanner({ lang, t, mode = "public" }: { lang: Locale; t: Dicti
         </section>
       )}
 
-      {!menuOpen && z && (
+      {!menuOpen && z && tour === null && (
         <div className="ev-mini" aria-live="polite">
           <span className="ev-tag" dir="ltr" style={{ background: EV_SWATCH(z) }}>{z.tag}</span>
           <div className="ev-mini__text">
